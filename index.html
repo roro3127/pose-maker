@@ -229,7 +229,7 @@ body:not(.libmode) .fab{display:none}
 <!-- 取り込み -->
 <div class="layer hidden" id="impLayer"><div class="sheet">
   <h3>どのフォルダの画像？<button class="x" data-close>✕</button></h3>
-  <div class="desc">選ぶとタグが自動で付くよ。次に開く画面でフォルダを開いて「選択」→「すべて選択」してね</div>
+  <div class="desc">zipなら「📦 zipでまとめて取り込む」で1冊を一度に取り込めるよ。フォルダの場合は下のボタンを選んで、開いた画面で「選択」→「すべて選択」してね</div>
   <div id="impList"></div>
 </div></div>
 <div class="layer hidden" id="progLayer"><div class="dlg" style="text-align:center">
@@ -1566,14 +1566,22 @@ $('#tagClear').onclick=()=>{tagState.sel.clear();renderTagBody();};
 /* ---- 取り込み ---- */
 let impTags=null,impPrefix='',impCancel=false;
 $('#lbImport').onclick=()=>{
-  $('#impList').innerHTML=IMPORT_PRESETS.map((b,bi)=>`<div class="imgrp">📘 ${esc(b.book)}</div><div class="grid3">`+
+  $('#impList').innerHTML=IMPORT_PRESETS.map((b,bi)=>`<div class="imgrp">📘 ${esc(b.book)}</div><button class="bigbtn" style="margin:0 0 8px" data-zb="${bi}">📦 zipでまとめて取り込む</button><div class="grid3">`+
     b.folders.map((f,fi)=>`<button class="pbtn" data-ib="${bi}" data-if="${fi}">${esc(f[0])}<br><span style="font-size:11px;color:var(--sub)">${esc(f[1])}</span></button>`).join('')+`</div>`).join('')+
     `<div class="imgrp">そのほか</div><button class="bigbtn sub2" data-iother="1" style="margin-top:0">タグを選んで取り込む</button>`;
   openSheet('#impLayer');
 };
+let impBook=null;
 $('#impList').addEventListener('click',async e=>{
+  const zb=e.target.closest('[data-zb]');
+  if(zb){
+    impBook=IMPORT_PRESETS[+zb.dataset.zb];
+    impTags=[impBook.book,...impBook.extra];impPrefix=impBook.book+'/_/';
+    ensureTag(impBook.book,'本');impBook.extra.forEach(t=>ensureTag(t,t==='2人'?'人数':'体型'));
+    closeSheets();const fi=$('#libFile');fi.value='';fi.click();return;
+  }
   const b=e.target.closest('[data-ib]');
-  if(b){
+  if(b){impBook=IMPORT_PRESETS[+b.dataset.ib];
     const P=IMPORT_PRESETS[+b.dataset.ib],F=P.folders[+b.dataset.if];
     impTags=[P.book,F[1],...P.extra];impPrefix=P.book+'/'+F[0]+'/';
     impTags.forEach(t=>ensureTag(t,t===P.book?'本':['2人'].includes(t)?'人数':['ちび'].includes(t)?'体型':'種類'));
@@ -1582,13 +1590,18 @@ $('#impList').addEventListener('click',async e=>{
     closeSheets();
     const r=await tagPicker({title:'取り込む画像に付けるタグ',selected:new Set(),ok:'次へ（画像を選ぶ）'});
     if(!r)return;
-    impTags=[...r];impPrefix='other/';
+    impTags=[...r];impPrefix='other/';impBook=null;
   }else return;
   closeSheets();
   const fi=$('#libFile');fi.value='';fi.click();
 });
-const libFile=document.createElement('input');libFile.type='file';libFile.id='libFile';libFile.multiple=true;libFile.accept='image/*';libFile.className='hidden';document.body.appendChild(libFile);
-libFile.addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length)importFiles(fs,impTags||[],impPrefix);});
+const libFile=document.createElement('input');libFile.type='file';libFile.id='libFile';libFile.multiple=true;libFile.accept='image/*,.zip,application/zip,application/x-zip-compressed';libFile.className='hidden';document.body.appendChild(libFile);
+libFile.addEventListener('change',e=>{
+  const fs=[...e.target.files];if(!fs.length)return;
+  const zips=fs.filter(f=>/\.zip$/i.test(f.name)||/zip/.test(f.type)),imgs=fs.filter(f=>!zips.includes(f));
+  if(zips.length)importZips(zips,impTags||[],impPrefix,impBook);
+  else importFiles(imgs,impTags||[],impPrefix);
+});
 
 async function loadImg(file){
   if(window.createImageBitmap){try{return await createImageBitmap(file);}catch(_){}}
@@ -1610,28 +1623,29 @@ async function addImage(src,{name,tags,srcKey,memo}){
   await LDB.run(['items','images'],'readwrite',t=>{t.objectStore('items').put(it);t.objectStore('images').put({id,full:full.blob});});
   LIB.push(it);return it;
 }
-async function importFiles(files,tags,prefix){
+const IMG_EXT=/\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i;
+async function runImport(tasks,title){
   if(!await initLib())return;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
   const have=new Set(LIB.map(i=>i.src));
-  files.sort((a,b)=>natCmp(a.name,b.name));
   impCancel=false;let ok=0,skip=0,fail=0,quota=false;
-  $('#progTitle').textContent='取り込み中…';$('#progLayer').classList.remove('hidden');
-  for(let i=0;i<files.length;i++){
+  $('#progTitle').textContent=title||'取り込み中…';$('#progLayer').classList.remove('hidden');
+  for(let i=0;i<tasks.length;i++){
     if(impCancel)break;
-    const f=files[i];
-    $('#progText').textContent=`${i+1} / ${files.length}（${f.name}）`;$('#progBar').style.width=((i+1)/files.length*100)+'%';
-    const key=prefix+f.name;
-    if(have.has(key)){skip++;continue;}
+    const t=tasks[i];
+    $('#progText').textContent=`${i+1} / ${tasks.length}（${t.name}）`;$('#progBar').style.width=((i+1)/tasks.length*100)+'%';
+    if(have.has(t.key)){skip++;continue;}
     try{
-      const im=await loadImg(f);
-      await addImage(im,{name:f.name.replace(/\.[^.]+$/,''),tags,srcKey:key});
+      const blob=await t.get();
+      const im=await loadImg(blob);
+      await addImage(im,{name:t.name,tags:t.tags,srcKey:t.key});
       if(im.close)im.close();
-      have.add(key);ok++;
+      have.add(t.key);ok++;
     }catch(e){
       if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''))){quota=true;break;}
       fail++;
     }
+    if(i%20===19)await new Promise(r=>setTimeout(r,0));
   }
   $('#progLayer').classList.add('hidden');
   renderLibGrid();
@@ -1639,6 +1653,59 @@ async function importFiles(files,tags,prefix){
   if(quota)m+='\n保存容量がいっぱいになったみたい…途中で止めたよ';
   if(impCancel)m='途中で止めたよ。'+m;
   dialog({title:'取り込み完了',msg:m,buttons:[{label:'OK',value:1,primary:true}]});
+}
+async function importFiles(files,tags,prefix){
+  files.sort((a,b)=>natCmp(a.name,b.name));
+  await runImport(files.map(f=>({key:prefix+f.name,name:f.name.replace(/\.[^.]+$/,''),tags,get:async()=>f})));
+}
+let zipLibP=null;
+function loadZipLib(){
+  if(window.zip)return Promise.resolve();
+  if(!zipLibP)zipLibP=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.52/dist/zip-full.min.js';
+    sc.onload=()=>{try{zip.configure({useWebWorkers:false});}catch(_){}res();};
+    sc.onerror=()=>{zipLibP=null;rej(new Error('zip lib'));};
+    document.head.appendChild(sc);
+  });
+  return zipLibP;
+}
+async function importZips(zips,tags,prefix,book){
+  $('#progTitle').textContent='zipを開いています…';$('#progText').textContent='';$('#progBar').style.width='0';
+  $('#progLayer').classList.remove('hidden');
+  try{await loadZipLib();}
+  catch(_){$('#progLayer').classList.add('hidden');toast('zipを開く部品が読み込めなかったよ…ネットにつながっているか確認してね');return;}
+  const tasks=[];let readers=[];
+  for(const zf of zips){
+    try{
+      const rd=new zip.ZipReader(new zip.BlobReader(zf));readers.push(rd);
+      const ents=await rd.getEntries();
+      ents.forEach(en=>{
+        if(en.directory)return;
+        const path=String(en.filename||'').replace(/\\/g,'/');
+        const parts=path.split('/').filter(Boolean),base=parts[parts.length-1]||'';
+        if(!base||base.startsWith('._')||parts.includes('__MACOSX')||!IMG_EXT.test(base))return;
+        let key,tg=[...tags];
+        const F=book&&book.folders.find(f=>parts.slice(0,-1).some(pp=>pp.toLowerCase()===f[0].toLowerCase()));
+        if(F){
+          key=book.book+'/'+F[0]+'/'+base;tg=[book.book,...book.extra,F[1]];ensureTag(F[1],'種類');
+          if(F[1]==='手のポーズ')tg.push('手');
+        }else if(book&&prefix!==book.book+'/_/'){
+          key=prefix+base; // フォルダのボタンから選んだzip（中にフォルダがない）
+          const pf=book.folders.find(f=>prefix===book.book+'/'+f[0]+'/');if(pf)tg.push(pf[1]);
+        }else key=prefix+parts.join('/');
+        tasks.push({key,name:base.replace(/\.[^.]+$/,''),tags:[...new Set(tg)],path,
+          get:async()=>await en.getData(new zip.BlobWriter(/\.png$/i.test(base)?'image/png':/\.gif$/i.test(base)?'image/gif':'image/jpeg'))});
+      });
+    }catch(e){toast(`「${zf.name}」が開けなかったよ`);}
+  }
+  $('#progLayer').classList.add('hidden');
+  if(!tasks.length){readers.forEach(r=>r.close().catch(()=>{}));toast('zipの中に画像が見つからなかったよ');return;}
+  tasks.sort((a,b)=>natCmp(a.path,b.path));
+  const folders=[...new Set(tasks.map(t=>t.tags.filter(x=>!tags.includes(x)).join('・')||'（分類なし）'))];
+  if(!await confirmDlg(`${tasks.length}枚の画像が見つかったよ。\n分類：${folders.join('、')}\n\n取り込む？（時間がかかるから、画面を開いたまま待ってね）`,'取り込む')){readers.forEach(r=>r.close().catch(()=>{}));return;}
+  await runImport(tasks,'zipから取り込み中…');
+  readers.forEach(r=>r.close().catch(()=>{}));
 }
 $('#progCancel').onclick=()=>{impCancel=true;$('#progTitle').textContent='止めています…';};
 
