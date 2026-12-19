@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ポーズメーカー">
+<meta name="theme-color" content="#ffffff">
+<title>ポーズメーカー</title>
+<style>
+:root{--bg:#fff7f9;--accent:#ff6fa3;--accentD:#e0507f;--soft:#fff0f5;--line:#f3c6d6;--text:#4a3b42;--sub:#9a8890}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;box-shadow:0 1px 6px rgba(200,120,150,.12);z-index:5}
+header .ttl{flex:1;min-width:0}
+header h1{font-size:16px;margin:0;color:var(--accentD)}
+#curName{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{border:none;background:var(--soft);border-radius:12px;padding:5px 7px;min-width:48px;display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:1.2}
+.hbtn b{font-size:18px;font-weight:normal}
+#view{position:relative;height:46dvh;min-height:250px;background:radial-gradient(circle at 50% 40%,#ffffff 0%,#fdeef3 70%,#f9e1ea 100%)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.ovl{position:absolute;display:flex;gap:6px;pointer-events:none}
+.ovl>*{pointer-events:auto}
+.ovl.tl{top:8px;left:8px}
+.ovl.tr{top:8px;right:8px}
+.ovl.bt{left:0;right:0;bottom:16px;padding:0 8px;overflow-x:auto;scrollbar-width:none}
+.ovl.bt::-webkit-scrollbar{display:none}
+.rbtn{width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(200,120,150,.25);font-size:18px}
+.rbtn:disabled{opacity:.35}
+#btnDrag,#btnMirror{opacity:.6}
+#btnDrag.on,#btnMirror.on{background:var(--accent);color:#fff;opacity:1}
+#btnMirror{font-size:20px;font-weight:bold}
+.mbadge{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.qa{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.qa button{border:1.5px solid var(--line);background:#fff8fa;border-radius:12px;padding:11px 4px;font-size:13px;touch-action:manipulation}
+.qa button:active{background:var(--soft)}
+.cchip{flex:0 0 auto;border:none;background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(200,120,150,.2);border-radius:999px;padding:6px 11px;font-size:12px}
+#hint{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(74,59,66,.78);color:#fff;font-size:11px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+#panel{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:18px 18px 0 0;margin-top:-12px;position:relative;z-index:2;padding:12px 12px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(200,120,150,.12)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px}
+.chip.r{border-color:#f7b48a;background:#fff6ef}
+.chip.l{border-color:#8fc6ee;background:#f1f8fe}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+.jhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 2px;flex-wrap:wrap}
+.jhead h2{font-size:18px;margin:0}
+.jbtns{display:flex;gap:5px;flex-wrap:wrap}
+.minibtn{border:none;background:var(--soft);color:var(--accentD);font-size:12px;padding:7px 10px;border-radius:10px}
+.axis{margin:12px 0}
+.axis .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:4px}
+.axis .val{font-size:16px;font-weight:bold;color:var(--accentD)}
+.axis .row{display:flex;align-items:center;gap:8px}
+.pm{width:42px;height:42px;flex:0 0 42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;touch-action:manipulation}
+.pm:active{background:var(--soft)}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#f6d5e1;outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 5px rgba(200,80,120,.45)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid #fff}
+.sub{font-size:13px;font-weight:bold;margin:14px 0 6px;color:var(--accentD)}
+.note{font-size:11px;color:var(--sub);margin-top:10px;line-height:1.6}
+.layer{position:fixed;inset:0;background:rgba(60,30,40,.35);display:flex;align-items:flex-end;z-index:50}
+.sheet{background:#fff;width:100%;max-height:84dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.sheet .x{border:none;background:var(--soft);width:34px;height:34px;border-radius:50%;font-size:16px}
+.sheet .desc{font-size:12px;color:var(--sub);margin:4px 0 12px}
+.layer.light{background:rgba(60,30,40,.08)}
+.sheet.half{max-height:56dvh;box-shadow:0 -4px 16px rgba(200,120,150,.25)}
+.pcat{font-size:12px;font-weight:bold;color:var(--accentD);margin:12px 0 6px}
+.pcat:first-child{margin-top:2px}
+.handrow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.handrow .hl{flex:0 0 40px;font-size:12px;font-weight:bold}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pbtn{padding:12px 4px;border-radius:14px;border:1.5px solid var(--line);background:#fff8fa;font-size:13px}
+.pbtn:active{background:var(--soft)}
+.mbtn{display:block;width:100%;text-align:left;padding:14px 12px;border:none;border-bottom:1px solid #f6e3ea;background:#fff;font-size:15px}
+.search{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-family:inherit;outline:none;margin-bottom:8px;-webkit-user-select:text;user-select:text}
+.libtools{display:flex;gap:6px;margin-bottom:8px}
+.libtools button{flex:1}
+.item{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid #f6e3ea}
+.item.cur{background:#fff6f9;border-radius:10px}
+.item img{width:68px;height:68px;border-radius:12px;background:#f7f2f4;object-fit:cover;flex:0 0 68px;border:1px solid #f3e1e8}
+.item .meta{flex:1;min-width:0}
+.item .nm{font-weight:bold;font-size:14px;word-break:break-all}
+.item .dt{font-size:11px;color:var(--sub);margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.acts button{border:none;background:var(--soft);color:var(--accentD);font-size:12px;padding:6px 9px;border-radius:9px}
+.acts button.danger,.minibtn.danger{background:#ffeaea;color:#d0453f}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0}
+.optrow{margin:10px 0}
+.optrow .lb{font-size:13px;font-weight:bold;margin-bottom:6px}
+.bigbtn{width:100%;padding:14px;border:none;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:bold;margin-top:12px}
+.bigbtn.sub2{background:var(--soft);color:var(--accentD)}
+#imgLayer{align-items:center;justify-content:center;z-index:80}
+#imgLayer .box{background:#fff;border-radius:18px;padding:14px;width:min(94vw,460px);max-height:92dvh;overflow:auto;text-align:center}
+#imgLayer img{max-width:100%;max-height:60dvh;border-radius:10px;border:1px solid #f0dde5;background:repeating-conic-gradient(#f3f3f3 0 25%,#fff 0 50%) 50%/16px 16px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#imgLayer p{font-size:13px;color:var(--sub);margin:8px 0}
+#dlgLayer{align-items:center;justify-content:center;z-index:100}
+.dlg{background:#fff;border-radius:18px;padding:18px;width:min(90vw,380px);max-height:90dvh;overflow:auto}
+.dlg h4{margin:0 0 8px;font-size:16px}
+.dlg p{margin:0 0 12px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.dlg input,.dlg textarea{width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-family:inherit;outline:none;margin-bottom:12px;-webkit-user-select:text;user-select:text}
+.dlg textarea{height:160px;font-size:12px;resize:vertical}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dbtn{border:none;border-radius:12px;padding:11px 14px;font-size:14px;background:#f4eef1;flex:1 1 auto}
+.dbtns.vert .dbtn{flex:1 1 100%;text-align:left}
+.dbtns.vert .dbtn.primary{text-align:center}
+.dbtn.primary{background:var(--accent);color:#fff;font-weight:bold}
+.dbtn.danger{background:#e5534b;color:#fff;font-weight:bold}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(74,59,66,.94);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.modetabs{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.modetabs button{border:none;background:none;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:bold;color:var(--sub)}
+.modetabs button.on{background:#fff;color:var(--accentD);box-shadow:0 1px 4px rgba(200,120,150,.25)}
+body.libmode #view,body.libmode #panel,body.libmode .hbtn{display:none}
+#libView{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(90px + env(safe-area-inset-bottom));position:relative}
+.libbar{position:sticky;top:-10px;background:var(--bg);padding:10px 0 6px;margin-top:-10px;z-index:3}
+.libbtns{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.libbtns::-webkit-scrollbar{display:none}
+.libbtns .minibtn{flex:0 0 auto}
+.minibtn.act{background:var(--accent);color:#fff}
+#lbActive{margin-top:6px}
+#lbActive .chip{font-size:12px;padding:5px 10px}
+.lcount{font-size:12px;color:var(--sub);margin-top:2px}
+#lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.li{position:relative;aspect-ratio:1;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #f1dbe4}
+.li img{width:100%;height:100%;object-fit:contain;display:block;-webkit-touch-callout:none}
+.li .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;background:rgba(255,255,255,.85);color:var(--sub);padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .st{position:absolute;top:3px;right:5px;color:#ffb400;font-size:14px;text-shadow:0 0 3px #fff}
+.li .ck{position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.2);display:none}
+#lgrid.selmode .li .ck{display:block}
+.li.sel{outline:3px solid var(--accent);outline-offset:-3px}
+.li.sel .ck{background:var(--accent)}
+.li.sel .ck::after{content:'✓';color:#fff;font-size:13px;position:absolute;left:4px;top:0}
+.lempty{text-align:center;color:var(--sub);font-size:13px;padding:40px 10px;line-height:1.8;grid-column:1/-1}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));border:none;background:var(--accent);color:#fff;font-weight:bold;font-size:15px;padding:14px 20px;border-radius:999px;box-shadow:0 4px 12px rgba(224,80,127,.4);z-index:20}
+body:not(.libmode) .fab{display:none}
+#lselbar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -3px 12px rgba(200,120,150,.25);padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:25;border-radius:16px 16px 0 0}
+.selinfo{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.selinfo span{flex:1;font-weight:bold}
+.selacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.selacts button{border:none;background:var(--soft);color:var(--accentD);border-radius:12px;padding:8px 2px;font-size:11px;line-height:1.5}
+.selacts button.danger{background:#ffeaea;color:#d0453f}
+.imgrp{font-size:13px;font-weight:bold;color:var(--accentD);margin:14px 0 6px}
+.imgrp:first-child{margin-top:0}
+.pbar{height:10px;background:#f6dce6;border-radius:5px;overflow:hidden}
+#progBar{height:100%;width:0;background:var(--accent);transition:width .2s}
+#progLayer{align-items:center;justify-content:center;z-index:120}
+#ldLayer{align-items:stretch;justify-content:center;z-index:70;background:rgba(40,20,30,.55)}
+.ldbox{background:#fff;width:100%;max-width:520px;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.ldtop{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--sub)}
+.ldbox .x{border:none;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:16px}
+.ldfav{border:none;background:none;font-size:26px;color:#ffb400;width:40px}
+.ldimgwrap{position:relative;margin:8px 0;text-align:center;background:#fafafa;border-radius:12px}
+#ldImg{max-width:100%;max-height:52dvh;display:block;margin:0 auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.ldnav{position:absolute;top:50%;transform:translateY(-50%);border:none;background:rgba(255,255,255,.85);width:36px;height:52px;border-radius:10px;font-size:26px;color:var(--accentD);box-shadow:0 1px 5px rgba(0,0,0,.15)}
+#ldPrev{left:4px}#ldNext{right:4px}
+.ldname{font-weight:bold;font-size:15px;margin:4px 0;word-break:break-all}
+#ldTags .chip{font-size:12px;padding:5px 10px}
+#ldMemo{height:64px;margin-top:10px;font-size:15px;resize:vertical}
+.ldacts .bigbtn{margin-top:8px}
+.bigbtn.dangerT{color:#d0453f;background:#fff0f0}
+.tgrp{margin:10px 0}
+.tgrp .tg{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:bold;color:var(--accentD);margin-bottom:6px}
+.tgrp .tg button{border:none;background:var(--soft);color:var(--accentD);font-size:11px;padding:4px 8px;border-radius:8px;margin-left:4px}
+.chip .cn{font-size:10px;opacity:.7;margin-left:3px}
+.chip.add{border-style:dashed;color:var(--sub)}
+.tagfoot{display:flex;gap:8px;position:sticky;bottom:-22px;background:#fff;padding:8px 0 4px}
+.tagfoot .bigbtn{margin-top:0}
+
+.hidden{display:none!important}
+#fatal{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.8;z-index:300}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ttl"><div class="modetabs"><button class="on" data-mode="doll">🧍人形</button><button data-mode="lib">📚ライブラリ</button></div><div id="curName">新しいポーズ</div></div>
+  <button class="hbtn" id="btnPreset"><b>🧍</b>プリセット</button>
+  <button class="hbtn" id="btnLib"><b>📁</b>保存一覧</button>
+  <button class="hbtn" id="btnSave"><b>💾</b>保存</button>
+  <button class="hbtn" id="btnImg"><b>🖼️</b>画像</button>
+</header>
+
+<div id="view">
+  <canvas id="cv"></canvas>
+  <div class="ovl tl">
+    <button class="rbtn" id="btnUndo" title="元に戻す">↩︎</button>
+    <button class="rbtn" id="btnRedo" title="やり直し">↪︎</button>
+  </div>
+  <div class="ovl tr"><button class="rbtn" id="btnMirror" title="左右同時">⇆</button><button class="rbtn on" id="btnDrag" title="ドラッグの方法">✋</button><button class="rbtn" id="btnMenu" title="メニュー">⋯</button></div>
+  <div id="hint">人形をドラッグでポーズ／背景をドラッグで回転／2本指で拡大</div>
+  <div class="ovl bt" id="camChips"></div>
+</div>
+
+<div id="panel">
+  <div class="chips" id="jchips"></div>
+  <div id="controls"></div>
+  <div class="note">※「右」「左」は人形から見た向きだよ。<span style="color:#e8833f">右腕はオレンジ</span>・<span style="color:#d95c86">右脚はピンク</span>、<span style="color:#3f93cf">左腕は青</span>・<span style="color:#3ea36c">左脚は緑</span>、関節は黄色だよ。<br>※腕の上の方をタップすると肩、下の方はひじ、手は手首が選ばれるよ。</div>
+</div>
+
+<!-- ライブラリ -->
+<div id="libView" class="hidden">
+  <div class="libbar">
+    <input id="lq" class="search" type="search" placeholder="🔍 名前・メモで検索">
+    <div class="libbtns">
+      <button class="minibtn" id="lbFilter">🏷 タグで絞り込む</button>
+      <button class="minibtn" id="lbFav">☆ お気に入り</button>
+      <button class="minibtn" id="lbSelect">選択</button>
+      <button class="minibtn" id="lbMore">⋯</button>
+    </div>
+    <div class="chips wrap" id="lbActive"></div>
+    <div class="lcount" id="lbCount"></div>
+  </div>
+  <div id="lgrid"></div>
+  <div id="lsentinel"></div>
+  <button id="lbImport" class="fab">＋ 取り込む</button>
+  <div id="lselbar" class="hidden">
+    <div class="selinfo"><span id="lselCount">0枚</span><button class="minibtn" id="lsAll">表示中を全部選ぶ</button><button class="minibtn" id="lsCancel">やめる</button></div>
+    <div class="selacts">
+      <button id="lsTagAdd">🏷＋<br>タグ追加</button><button id="lsTagDel">🏷−<br>タグを外す</button><button id="lsFav">★<br>お気に入り</button><button id="lsDel" class="danger">🗑<br>削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 取り込み -->
+<div class="layer hidden" id="impLayer"><div class="sheet">
+  <h3>どのフォルダの画像？<button class="x" data-close>✕</button></h3>
+  <div class="desc">選ぶとタグが自動で付くよ。次に開く画面でフォルダを開いて「選択」→「すべて選択」してね</div>
+  <div id="impList"></div>
+</div></div>
+<div class="layer hidden" id="progLayer"><div class="dlg" style="text-align:center">
+  <h4 id="progTitle">取り込み中…</h4>
+  <p id="progText">0 / 0</p>
+  <div class="pbar"><div id="progBar"></div></div>
+  <button class="dbtn" id="progCancel" style="margin-top:14px;width:100%">中止する</button>
+</div></div>
+
+<!-- 詳細 -->
+<div class="layer hidden" id="ldLayer"><div class="ldbox">
+  <div class="ldtop"><button class="x" id="ldClose">✕</button><span id="ldPos"></span><button class="ldfav" id="ldFav">☆</button></div>
+  <div class="ldimgwrap"><button class="ldnav" id="ldPrev">‹</button><img id="ldImg" alt=""><button class="ldnav" id="ldNext">›</button></div>
+  <div class="ldname" id="ldName"></div>
+  <div class="chips wrap" id="ldTags"></div>
+  <button class="minibtn" id="ldTagEdit">🏷 タグを編集</button>
+  <textarea id="ldMemo" class="search" placeholder="メモ（例：右の子を4人目にしたい）"></textarea>
+  <div class="ldacts">
+    <button class="bigbtn" id="ldShare">共有・保存</button>
+    <button class="bigbtn sub2" id="ldFlip">左右反転して共有</button>
+    <button class="bigbtn sub2 dangerT" id="ldDel">削除</button>
+  </div>
+  <p class="note">画像を長押ししても保存できるよ</p>
+</div></div>
+
+<!-- タグ選択 -->
+<div class="layer hidden" id="tagLayer"><div class="sheet">
+  <h3><span id="tagTitle">タグ</span><button class="x" id="tagCancel">✕</button></h3>
+  <div class="desc" id="tagDesc"></div>
+  <div id="tagBody"></div>
+  <div class="tagfoot"><button class="bigbtn sub2" id="tagClear">選択をクリア</button><button class="bigbtn" id="tagOk">決定</button></div>
+</div></div>
+
+<!-- プリセット -->
+<div class="layer hidden light" id="presetLayer"><div class="sheet half">
+  <h3>プリセット<button class="x" data-close>✕</button></h3>
+  <div class="chips" id="presetTabs"></div>
+  <div class="desc" id="presetDesc"></div>
+  <div id="presetBody"></div>
+</div></div>
+
+<!-- 保存一覧 -->
+<div class="layer hidden" id="libLayer"><div class="sheet">
+  <h3>保存したポーズ<button class="x" data-close>✕</button></h3>
+  <div class="desc" id="libCount"></div>
+  <input class="search" id="libSearch" type="search" placeholder="🔍 名前で検索">
+  <div class="libtools">
+    <button class="minibtn" id="btnExportJson">⬆️ JSON書き出し</button>
+    <button class="minibtn" id="btnImportJson">⬇️ JSON読み込み</button>
+  </div>
+  <div id="libList"></div>
+</div></div>
+
+<!-- メニュー -->
+<div class="layer hidden" id="menuLayer"><div class="sheet">
+  <h3>メニュー<button class="x" data-close>✕</button></h3>
+  <button class="mbtn" data-m="flip">🔁 ポーズ全体を左右反転</button>
+  <button class="mbtn" data-m="new">✨ 最初から作る（立ちポーズに戻す）</button>
+  <button class="mbtn" data-m="help">❓ 使い方</button>
+</div></div>
+
+<!-- 画像書き出し -->
+<div class="layer hidden" id="expLayer"><div class="sheet">
+  <h3>画像にする<button class="x" data-close>✕</button></h3>
+  <div class="desc">今のカメラの角度で書き出すよ（大きさと位置は自動で合わせられるよ）</div>
+  <div class="optrow"><div class="lb">形</div><div class="chips wrap" data-opt="aspect"></div></div>
+  <div class="optrow"><div class="lb">背景</div><div class="chips wrap" data-opt="bg"></div></div>
+  <div class="optrow"><div class="lb">全身が入るように自動で合わせる</div><div class="chips wrap" data-opt="fit"></div></div>
+  <div class="optrow"><div class="lb">人形の色</div><div class="chips wrap" data-opt="color"></div></div>
+  <div class="optrow"><div class="lb">床の影</div><div class="chips wrap" data-opt="shadow"></div></div>
+  <button class="bigbtn" id="btnMakeImg">画像を作る</button>
+</div></div>
+
+<div class="layer hidden" id="imgLayer"><div class="box">
+  <img id="outImg" alt="ポーズ画像">
+  <p>画像を長押しすると「写真に保存」できるよ</p>
+  <button class="bigbtn" id="btnShareImg">共有・保存する</button>
+  <button class="bigbtn sub2" id="btnImgToLib">📚 ライブラリに保存</button>
+  <button class="bigbtn sub2" id="btnCloseImg">閉じる</button>
+</div></div>
+
+<!-- ダイアログ -->
+<div class="layer hidden" id="dlgLayer"><div class="dlg">
+  <h4 id="dlgTitle"></h4>
+  <p id="dlgMsg"></p>
+  <input id="dlgInput" type="text" maxlength="60">
+  <textarea id="dlgText"></textarea>
+  <div class="dbtns" id="dlgBtns"></div>
+</div></div>
+
+<div id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json,text/plain" class="hidden">
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+if(typeof THREE==='undefined'){
+  const f=document.createElement('div');f.id='fatal';
+  f.innerHTML='3Dの部品が読み込めなかったよ…<br>ネットにつながっているか確認して、もう一度開いてみてね。';
+  document.body.appendChild(f);return;
+}
+
+const DEG=Math.PI/180;
+const LS_LIB='poseMaker_v1', LS_CUR='poseMaker_v1_current';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=t=>{const d=new Date(t||0);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const ymd=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;};
+
+/* ================= 関節の定義 ================= */
+const JDEF={};
+function center(key,label,axes){JDEF[key]={label,axes,map:{x:1,y:1,z:1},side:null};}
+function sided(base,label,axes,map){['R','L'].forEach(s=>{JDEF[base+s]={label:(s==='R'?'右':'左')+label,axes,map,side:s,base};});}
+center('body','全体',[['x','前後に倒す',-180,180],['y','向き',-180,180],['z','横に倒す',-180,180],['h','浮かせる',0,80,'cm']]);
+center('waist','腰',[['x','前後',-40,90],['z','左右',-40,40],['y','ひねり',-60,60]]);
+center('chest','胸',[['x','前後',-30,45],['z','左右',-30,30],['y','ひねり',-45,45]]);
+center('neck','首',[['x','前後',-40,60],['z','左右',-40,40],['y','ひねり',-70,70]]);
+center('head','頭',[['x','前後',-30,40],['z','左右',-30,30],['y','ひねり',-45,45]]);
+sided('shoulder','肩',[['x','前後',-70,180],['z','横に上げる',-30,180],['y','ひねり',-90,90]],{x:-1,y:1,z:1});
+sided('elbow','ひじ',[['x','曲げる',0,150],['y','ひねり',-90,90]],{x:-1,y:1,z:1});
+sided('wrist','手首',[['x','前後',-80,80],['z','左右',-40,40],['y','ひねり',-90,90]],{x:-1,y:1,z:1});
+sided('hip','股関節',[['x','前後',-45,130],['z','開く',-30,90],['y','ひねり',-90,90]],{x:-1,y:1,z:1});
+sided('knee','ひざ',[['x','曲げる',0,155]],{x:1,y:1,z:1});
+sided('ankle','足首',[['x','つま先 上下',-60,40],['z','左右',-25,25]],{x:-1,y:1,z:1});
+const JORDER=['body','waist','chest','neck','head','shoulderR','elbowR','wristR','shoulderL','elbowL','wristL','hipR','kneeR','ankleR','hipL','kneeL','ankleL'];
+
+// 手の形：c=[親指,人差し指,中指,薬指,小指]の曲げ角度 / sp=指の開き
+const HANDS={
+  relax:{label:'ゆるく',c:[15,20,25,30,35],sp:[6,0,-5,-10]},
+  open:{label:'パー',c:[0,0,0,0,0],sp:[10,0,-8,-16]},
+  fist:{label:'グー',c:[45,100,100,100,100],sp:[0,0,0,0]},
+  peace:{label:'ピース',c:[45,0,0,100,100],sp:[12,-8,0,0]},
+  point:{label:'指さし',c:[45,0,100,100,100],sp:[0,0,0,0]},
+  good:{label:'グッド',c:[-10,100,100,100,100],sp:[0,0,0,0]}
+};
+
+function zj(k){const o={x:0,y:0,z:0};JDEF[k].axes.forEach(a=>{o[a[0]]=0;});return o;}
+function emptyPose(){const j={};JORDER.forEach(k=>j[k]=zj(k));return {j,hands:{L:'relax',R:'relax'}};}
+function sym(o){const r={};for(const k in o){if(JDEF[k])r[k]={...o[k]};else{r[k+'L']={...o[k]};r[k+'R']={...o[k]};}}return r;}
+const AR={shoulder:{z:6},elbow:{x:10}};
+const ARMS={
+  akimbo:{shoulder:{x:-15,z:45,y:-90},elbow:{x:100}},
+  cross:{shoulder:{x:25,z:10,y:-70},elbow:{x:100}},
+  behind:{shoulder:{x:-25,z:5,y:-90},elbow:{x:70,y:-60}},
+  banzai:{shoulder:{z:165},elbow:{x:10}},
+  headBack:{shoulder:{x:-10,z:110,y:90},elbow:{x:150}},
+  run:{shoulderL:{x:-45,z:10},elbowL:{x:95},shoulderR:{x:55,z:10},elbowR:{x:95}},
+  guts2:{shoulder:{x:20,z:30},elbow:{x:140}},
+  cat:{shoulder:{x:40,z:20,y:-20},elbow:{x:140}},
+  cheeks:{shoulder:{x:30,z:20,y:-10},elbow:{x:150}},
+  heartUp:{shoulder:{x:10,z:150,y:90},elbow:{x:80}},
+  heartChest:{shoulder:{x:40,z:15,y:-40},elbow:{x:110}},
+  pray:{shoulder:{x:35,z:12,y:-35},elbow:{x:110}},
+  peace2:{shoulder:{x:45,z:30},elbow:{x:130}},
+  cry:{shoulder:{x:45,z:20,y:-30},elbow:{x:150}},
+  moji:{shoulder:{x:15,z:4,y:-30},elbow:{x:40}}
+};
+const ARM1={ // 片腕（右）
+  wave:{shoulderR:{x:10,z:125},elbowR:{x:45}},
+  peace:{shoulderR:{x:50,z:35},elbowR:{x:130}},
+  salute:{shoulderR:{x:15,z:80,y:90},elbowR:{x:135}},
+  point:{shoulderR:{x:85,z:10},elbowR:{x:10}},
+  guts:{shoulderR:{x:20,z:30},elbowR:{x:140}},
+  akimbo:{shoulderR:{x:-15,z:45,y:-90},elbowR:{x:100}},
+  scratch:{shoulderR:{x:20,z:110,y:90},elbowR:{x:140}},
+  think:{shoulderR:{x:40,z:15},elbowR:{x:145}},
+  kiss:{shoulderR:{x:75,z:10},elbowR:{x:30}},
+  up:{shoulderR:{x:10,z:170},elbowR:{x:5}}
+};
+const LEGS={
+  run:{hipL:{x:65},kneeL:{x:85},hipR:{x:-30},kneeR:{x:70},ankleR:{x:-30}},
+  walk:{hipL:{x:25},kneeL:{x:10},hipR:{x:-15},kneeR:{x:20},ankleR:{x:-10}},
+  jump:{hip:{x:40,z:5},knee:{x:80},ankle:{x:-45}},
+  chair:{hip:{x:90,z:5},knee:{x:90}},
+  crossLeg:{hipL:{x:90,z:5},kneeL:{x:90},hipR:{x:105,z:-12},kneeR:{x:75},ankleR:{x:-20}},
+  knees:{hip:{x:125,z:8},knee:{x:150}},
+  seiza:{hip:{x:90},knee:{x:155},ankle:{x:-55}},
+  agura:{hip:{x:75,z:40,y:85},knee:{x:140}},
+  wsit:{hip:{x:85,z:12,y:-35},knee:{x:155},ankle:{x:-50}},
+  yoko:{hipL:{x:85,z:-5,y:30},kneeL:{x:150},hipR:{x:80,z:20,y:30},kneeR:{x:150},ankle:{x:-50}},
+  squat:{hip:{x:120,z:20},knee:{x:150},ankle:{x:25}},
+  contra:{hipL:{x:10,z:4},kneeL:{x:18},ankleL:{x:-8},hipR:{z:-2}}
+};
+const FULL=[
+  {cat:'立ち',name:'立つ',spec:{...AR}},
+  {cat:'立ち',name:'気をつけ',spec:{shoulder:{z:2},elbow:{x:3}},hands:{L:'open',R:'open'}},
+  {cat:'立ち',name:'片足重心',spec:{...AR,...LEGS.contra,waist:{z:5},chest:{z:-7},head:{z:4}}},
+  {cat:'立ち',name:'腰に手',spec:{...ARMS.akimbo,...LEGS.contra,waist:{z:4},chest:{z:-5}}},
+  {cat:'立ち',name:'片手を腰に',spec:{...AR,...ARM1.akimbo,waist:{z:-4},chest:{z:5},hipR:{x:8},kneeR:{x:15}}},
+  {cat:'立ち',name:'腕組み',spec:{...ARMS.cross,head:{z:5}},hands:{L:'fist',R:'fist'}},
+  {cat:'立ち',name:'後ろで手を組む',spec:{...ARMS.behind,head:{z:6}}},
+  {cat:'立ち',name:'頭の後ろで手を組む',spec:{...ARMS.headBack}},
+  {cat:'立ち',name:'指さし',spec:{...AR,...ARM1.point},hands:{R:'point'}},
+  {cat:'立ち',name:'敬礼',spec:{...AR,...ARM1.salute},hands:{R:'open'}},
+  {cat:'動き',name:'歩く',spec:{...AR,...LEGS.walk,shoulderL:{x:-20,z:6},shoulderR:{x:20,z:6}}},
+  {cat:'動き',name:'走る',spec:{body:{x:10},chest:{x:8},...LEGS.run,...ARMS.run,shoulderL:{x:-45,z:10},shoulderR:{x:55,z:10}},hands:{L:'fist',R:'fist'}},
+  {cat:'動き',name:'ジャンプ',spec:{body:{h:35},...LEGS.jump,...ARMS.banzai,shoulder:{z:150},elbow:{x:15}},hands:{L:'open',R:'open'}},
+  {cat:'動き',name:'片足ジャンプ',spec:{body:{h:30},hipL:{x:70},kneeL:{x:90},ankleL:{x:-30},hipR:{x:-10},kneeR:{x:60},ankleR:{x:-45},shoulderR:{x:60,z:30},elbowR:{x:90},shoulderL:{x:-30,z:30},elbowL:{x:40}},hands:{L:'fist',R:'fist'}},
+  {cat:'動き',name:'スキップ',spec:{body:{h:15},hipL:{x:60},kneeL:{x:90},ankleL:{x:-30},hipR:{x:-10},kneeR:{x:20},ankleR:{x:-40},shoulderR:{x:50,z:10},elbowR:{x:60},shoulderL:{x:-25,z:10},elbowL:{x:20}},hands:{L:'relax',R:'relax'}},
+  {cat:'動き',name:'キック',spec:{waist:{x:-10},hipR:{x:90},kneeR:{x:10},ankleR:{x:-30},kneeL:{x:10},shoulder:{z:50},elbow:{x:20}},hands:{L:'fist',R:'fist'}},
+  {cat:'動き',name:'伸び',spec:{shoulder:{z:175},chest:{x:-10},neck:{x:-15}},hands:{L:'open',R:'open'}},
+  {cat:'動き',name:'お辞儀',spec:{waist:{x:40},chest:{x:10},shoulder:{z:3},elbow:{x:5}}},
+  {cat:'動き',name:'手を振る',spec:{...AR,...ARM1.wave,head:{z:-5}},hands:{R:'open'}},
+  {cat:'動き',name:'バンザイ',spec:{...ARMS.banzai},hands:{L:'open',R:'open'}},
+  {cat:'動き',name:'くるっと回る',spec:{shoulder:{z:70},elbow:{x:20},hipR:{x:-20},kneeR:{x:70},head:{z:10}},hands:{L:'open',R:'open'}},
+  {cat:'動き',name:'ボールを投げる',spec:{waist:{y:10},chest:{y:25},shoulderR:{x:-20,z:95,y:90},elbowR:{x:90},shoulderL:{x:70,z:20},elbowL:{x:20},hipL:{x:30},kneeL:{x:10},hipR:{x:-15}},hands:{L:'open',R:'fist'}},
+  {cat:'座る',name:'椅子に座る',spec:{...LEGS.chair,shoulder:{x:15,z:6},elbow:{x:60}}},
+  {cat:'座る',name:'足を組む',spec:{...LEGS.crossLeg,shoulder:{x:15,z:6},elbow:{x:60}}},
+  {cat:'座る',name:'頬杖',spec:{...LEGS.chair,chest:{x:15},shoulderR:{x:70,z:10},elbowR:{x:150},shoulderL:{x:40,z:8},elbowL:{x:80},head:{z:-10}},hands:{R:'fist'}},
+  {cat:'座る',name:'体育座り',spec:{waist:{x:15},chest:{x:10},...LEGS.knees,shoulder:{x:45,z:10},elbow:{x:50}},hands:{L:'fist',R:'fist'}},
+  {cat:'座る',name:'正座',spec:{...LEGS.seiza,shoulder:{x:20,z:6},elbow:{x:60}}},
+  {cat:'座る',name:'あぐら',spec:{...LEGS.agura,shoulder:{x:20,z:10},elbow:{x:50}}},
+  {cat:'座る',name:'女の子座り',spec:{...LEGS.wsit,shoulder:{x:20,z:8},elbow:{x:40},head:{z:6}}},
+  {cat:'座る',name:'横座り',spec:{...LEGS.yoko,waist:{z:-8},shoulderR:{x:10,z:25},elbowR:{x:5},shoulderL:{x:25,z:5},elbowL:{x:60}},hands:{R:'open'}},
+  {cat:'座る',name:'しゃがむ',spec:{waist:{x:20},...LEGS.squat,shoulder:{x:40,z:10},elbow:{x:60}}},
+  {cat:'寝る',name:'仰向け',spec:{body:{x:-90},shoulder:{z:35},elbow:{x:10}},hands:{L:'open',R:'open'}},
+  {cat:'寝る',name:'大の字',spec:{body:{x:-90},shoulder:{z:80},elbow:{x:5},hip:{z:30}},hands:{L:'open',R:'open'}},
+  {cat:'寝る',name:'うつ伏せ',spec:{body:{x:90},shoulder:{z:20},elbow:{x:10},neck:{y:60}},hands:{L:'open',R:'open'}},
+  {cat:'寝る',name:'うつ伏せで頬杖',spec:{body:{x:70},waist:{x:-15},shoulder:{x:60,z:15},elbow:{x:120},neck:{x:-35},head:{x:-15},kneeL:{x:70},kneeR:{x:40}},hands:{L:'open',R:'open'}},
+  {cat:'寝る',name:'横向き',spec:{body:{z:90},shoulderR:{x:90},elbowR:{x:30},shoulderL:{z:10},elbowL:{x:10},hip:{x:30},knee:{x:50}}},
+  {cat:'気持ち',name:'考える',spec:{...AR,...ARM1.think,shoulderL:{x:30,z:8},elbowL:{x:95},head:{x:12,z:-6}},hands:{R:'fist'}},
+  {cat:'気持ち',name:'照れ（頭をかく）',spec:{...AR,...ARM1.scratch,head:{z:-10,x:10}}},
+  {cat:'気持ち',name:'ガッツポーズ',spec:{...AR,...ARM1.guts,shoulderL:{z:15},elbowL:{x:40}},hands:{L:'fist',R:'fist'}},
+  {cat:'気持ち',name:'両手ガッツポーズ',spec:{...ARMS.guts2,...LEGS.contra},hands:{L:'fist',R:'fist'}},
+  {cat:'気持ち',name:'びっくり',spec:{body:{x:-8},head:{x:-10},shoulder:{x:10,z:40,y:90},elbow:{x:120}},hands:{L:'open',R:'open'}},
+  {cat:'気持ち',name:'ぷんぷん',spec:{shoulder:{x:-10,z:20},elbow:{x:30},head:{x:10}},hands:{L:'fist',R:'fist'}},
+  {cat:'気持ち',name:'落ち込み',spec:{waist:{x:10},chest:{x:25},neck:{x:30},head:{x:20},shoulder:{x:10,z:3},elbow:{x:5}}},
+  {cat:'気持ち',name:'がっくり',spec:{body:{x:90},hip:{x:90},knee:{x:90},shoulder:{x:90},neck:{x:30},head:{x:20}},hands:{L:'open',R:'open'}},
+  {cat:'気持ち',name:'泣きまね',spec:{...ARMS.cry,chest:{x:10},head:{x:20}},hands:{L:'fist',R:'fist'}},
+  {cat:'かわいい',name:'ピース',spec:{...AR,...ARM1.peace,head:{z:-8}},hands:{R:'peace'}},
+  {cat:'かわいい',name:'両手でピース',spec:{...ARMS.peace2,head:{z:-8}},hands:{L:'peace',R:'peace'}},
+  {cat:'かわいい',name:'猫の手',spec:{...ARMS.cat,head:{z:10}},hands:{L:'fist',R:'fist'}},
+  {cat:'かわいい',name:'ほっぺに手',spec:{...ARMS.cheeks,head:{z:8}},hands:{L:'open',R:'open'}},
+  {cat:'かわいい',name:'手でハート',spec:{...ARMS.heartUp},hands:{L:'open',R:'open'}},
+  {cat:'かわいい',name:'胸の前でハート',spec:{...ARMS.heartChest,head:{z:8}}},
+  {cat:'かわいい',name:'投げキッス',spec:{...AR,...ARM1.kiss,head:{z:5}},hands:{R:'open'}},
+  {cat:'かわいい',name:'首かしげ',spec:{...ARMS.behind,head:{z:18},neck:{z:8}}},
+  {cat:'かわいい',name:'もじもじ',spec:{...ARMS.moji,head:{z:8,x:10},hipL:{x:5,y:-15},kneeL:{x:15}}},
+  {cat:'かわいい',name:'おねがい',spec:{...ARMS.pray,head:{z:10}},hands:{L:'open',R:'open'}}
+];
+const PRESETS=FULL;
+const GROUPS={arms:['shoulder','elbow','wrist'],legs:['hip','knee','ankle'],torso:['waist','chest'],head:['neck','head']};
+const PARTS_SRC={
+  arms:[
+    {name:'下ろす',spec:{...AR}},{name:'気をつけ',spec:{shoulder:{z:2},elbow:{x:3}}},
+    {name:'腰に手',spec:ARMS.akimbo},{name:'腕組み',spec:ARMS.cross,hands:{L:'fist',R:'fist'}},
+    {name:'後ろで組む',spec:ARMS.behind},{name:'バンザイ',spec:ARMS.banzai,hands:{L:'open',R:'open'}},
+    {name:'横に広げる',spec:{shoulder:{z:90},elbow:{x:5}},hands:{L:'open',R:'open'}},
+    {name:'前へならえ',spec:{shoulder:{x:90,z:3}}},
+    {name:'頭の後ろ',spec:ARMS.headBack},{name:'走る腕',spec:ARMS.run,hands:{L:'fist',R:'fist'}},
+    {name:'両手ガッツ',spec:ARMS.guts2,hands:{L:'fist',R:'fist'}},{name:'両手でピース',spec:ARMS.peace2,hands:{L:'peace',R:'peace'}},
+    {name:'猫の手',spec:ARMS.cat,hands:{L:'fist',R:'fist'}},{name:'ほっぺに手',spec:ARMS.cheeks,hands:{L:'open',R:'open'}},
+    {name:'手でハート',spec:ARMS.heartUp,hands:{L:'open',R:'open'}},{name:'胸の前でハート',spec:ARMS.heartChest},
+    {name:'おねがい',spec:ARMS.pray,hands:{L:'open',R:'open'}},{name:'泣きまね',spec:ARMS.cry,hands:{L:'fist',R:'fist'}},
+    {name:'もじもじ',spec:ARMS.moji},
+    {name:'手を振る',side:'R',spec:ARM1.wave,hands:{R:'open'}},{name:'ピース',side:'R',spec:ARM1.peace,hands:{R:'peace'}},
+    {name:'敬礼',side:'R',spec:ARM1.salute,hands:{R:'open'}},{name:'指さし',side:'R',spec:ARM1.point,hands:{R:'point'}},
+    {name:'ガッツポーズ',side:'R',spec:ARM1.guts,hands:{R:'fist'}},{name:'片手を腰に',side:'R',spec:ARM1.akimbo},
+    {name:'頭をかく',side:'R',spec:ARM1.scratch},{name:'あごに手',side:'R',spec:ARM1.think,hands:{R:'fist'}},
+    {name:'投げキッス',side:'R',spec:ARM1.kiss,hands:{R:'open'}},{name:'上に伸ばす',side:'R',spec:ARM1.up,hands:{R:'open'}}
+  ],
+  legs:[
+    {name:'立つ',spec:{}},{name:'肩幅に開く',spec:{hip:{z:10},ankle:{z:-8}}},
+    {name:'片足重心',mname:'片足重心（反対）',spec:LEGS.contra},
+    {name:'歩く',mname:'歩く（反対）',spec:LEGS.walk},{name:'走る',mname:'走る（反対）',spec:LEGS.run},
+    {name:'ジャンプ',spec:{...LEGS.jump,body:{h:35}}},
+    {name:'片ひざ上げ',side:'R',spec:{hipR:{x:90},kneeR:{x:90},ankleR:{x:-20}}},
+    {name:'キック',side:'R',spec:{hipR:{x:90},kneeR:{x:10},ankleR:{x:-30}}},
+    {name:'椅子に座る',spec:LEGS.chair},{name:'足を組む',mname:'足を組む（反対）',spec:LEGS.crossLeg},
+    {name:'体育座り',spec:LEGS.knees},{name:'正座',spec:LEGS.seiza},{name:'あぐら',spec:LEGS.agura},
+    {name:'女の子座り',spec:LEGS.wsit},{name:'横座り',mname:'横座り（反対）',spec:LEGS.yoko},{name:'しゃがむ',spec:LEGS.squat}
+  ],
+  torso:[
+    {name:'まっすぐ',spec:{}},{name:'前かがみ',spec:{waist:{x:30},chest:{x:10}}},
+    {name:'反る',spec:{waist:{x:-20},chest:{x:-15}}},{name:'胸を張る',spec:{chest:{x:-15}}},
+    {name:'猫背',spec:{waist:{x:10},chest:{x:25}}},
+    {name:'右にひねる',mname:'左にひねる',spec:{waist:{y:-20},chest:{y:-25}}},
+    {name:'右に傾く',mname:'左に傾く',spec:{waist:{z:12},chest:{z:8}}},
+    {name:'浮かせる（ジャンプ）',spec:{body:{h:35}},keep:true},{name:'床に下ろす',spec:{body:{h:0}},keep:true}
+  ],
+  head:[
+    {name:'正面',spec:{}},{name:'上を向く',spec:{neck:{x:-25},head:{x:-15}}},
+    {name:'下を向く',spec:{neck:{x:25},head:{x:15}}},
+    {name:'右を向く',mname:'左を向く',spec:{neck:{y:-40},head:{y:-20}}},
+    {name:'首かしげ（右）',mname:'首かしげ（左）',spec:{neck:{z:8},head:{z:18}}},
+    {name:'右に振り返る',mname:'左に振り返る',spec:{neck:{y:-65},head:{y:-30}}},
+    {name:'見上げてかしげる',mname:'見上げてかしげる（反対）',spec:{neck:{x:-20,z:6},head:{x:-10,z:14}}},
+    {name:'うつむいてかしげる',mname:'うつむいてかしげる（反対）',spec:{neck:{x:20,z:6},head:{x:15,z:12}}}
+  ]
+};
+function mirrorSpec(e){ // e: sym展開済み
+  const r={};
+  for(const k in e){const d=JDEF[k],v={...e[k]};
+    if(d.side)r[d.base+(d.side==='L'?'R':'L')]=v;
+    else{if('y' in v)v.y=-v.y;if('z' in v)v.z=-v.z;r[k]=v;}}
+  return r;
+}
+const PARTS={};
+for(const g in PARTS_SRC){
+  PARTS[g]=[];
+  PARTS_SRC[g].forEach(p=>{
+    const e=sym(p.spec);
+    if(p.side){
+      PARTS[g].push({name:p.name+'（右）',group:g,side:'R',spec:e,hands:p.hands&&p.hands.R?{R:p.hands.R}:null,keep:p.keep});
+      PARTS[g].push({name:p.name+'（左）',group:g,side:'L',spec:mirrorSpec(e),hands:p.hands&&p.hands.R?{L:p.hands.R}:null,keep:p.keep});
+    }else{
+      PARTS[g].push({name:p.name,group:g,spec:e,hands:p.hands||null,keep:p.keep});
+      if(p.mname)PARTS[g].push({name:p.mname,group:g,spec:mirrorSpec(e),hands:p.hands?{L:p.hands.R,R:p.hands.L}:null,keep:p.keep});
+    }
+  });
+}
+function applyPart(pp){
+  if(!pp.keep){
+    JORDER.forEach(k=>{
+      const d=JDEF[k];const base=d.base||k;
+      if(!GROUPS[pp.group].includes(base))return;
+      if(pp.side&&d.side!==pp.side)return;
+      pose.j[k]=zj(k);
+    });
+  }
+  for(const k in pp.spec)Object.assign(pose.j[k],pp.spec[k]);
+  if(pp.hands)Object.assign(pose.hands,pp.hands);
+}
+function makePose(pr){const p=emptyPose();const s=sym(pr.spec);for(const k in s)Object.assign(p.j[k],s[k]);Object.assign(p.hands,pr.hands||{});return p;}
+
+function normalizePose(src){
+  const p=emptyPose();
+  if(!src||typeof src!=='object')return p;
+  const j=src.j||{};
+  JORDER.forEach(k=>{
+    const v=j[k]||{};const d=JDEF[k];
+    d.axes.forEach(([ax,,mn,mx])=>{const n=Number(v[ax]);p.j[k][ax]=Number.isFinite(n)?clamp(Math.round(n),mn,mx):0;});
+  });
+  const h=src.hands||{};
+  ['L','R'].forEach(s=>{if(HANDS[h[s]])p.hands[s]=h[s];});
+  return p;
+}
+const CAM_DEFAULT={theta:20,phi:82,r:3.4,tx:0,ty:0.85,tz:0};
+function normCam(c){
+  if(!c||typeof c!=='object')return null;
+  const o={};for(const k in CAM_DEFAULT){const n=Number(c[k]);o[k]=Number.isFinite(n)?n:CAM_DEFAULT[k];}
+  o.phi=clamp(o.phi,5,175);o.r=clamp(o.r,0.8,10);return o;
+}
+
+/* ================= 3D ================= */
+const canvas=$('#cv');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setClearColor(0x000000,0);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,0.05,50);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xd9c6c0,0.85));
+const dl=new THREE.DirectionalLight(0xffffff,0.85);
+dl.position.set(1.4,3.2,2.2);dl.castShadow=true;
+dl.shadow.mapSize.set(1024,1024);
+Object.assign(dl.shadow.camera,{left:-1.6,right:1.6,top:2.2,bottom:-1.6,near:0.5,far:8});
+dl.shadow.radius=4;
+scene.add(dl);
+const fill=new THREE.DirectionalLight(0xfff0f4,0.35);fill.position.set(-2,1.5,-1.5);scene.add(fill);
+
+const shadowPlane=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.ShadowMaterial({opacity:0.16}));
+shadowPlane.rotation.x=-Math.PI/2;shadowPlane.receiveShadow=true;scene.add(shadowPlane);
+const grid=new THREE.GridHelper(3,12,0xe9b3c6,0xf2d6e0);grid.position.y=0.001;scene.add(grid);
+
+const COL_BODY=0xeed9c4, COL_JOINT=0xd4b293, COL_SEL=0x9b5cff;
+const PAL={C:{b:0xeed9c4,j:0xd4b293}};
+const SEGCOL={head:0xf2e0cc,neck:0xe9d3bd,chest:0xf0dcc8,abdomen:0xe3c8ae,pelvis:0xd9bb9e,
+  RupperArm:0xff9a5c,RforeArm:0xffc08a,Rhand:0xffdcbc,Rthigh:0xf07aa0,Rshin:0xf7a8c2,Rfoot:0xd95c86,
+  LupperArm:0x5aa9e6,LforeArm:0x9ccff2,Lhand:0xcbe7fb,Lthigh:0x55c088,Lshin:0x9de0b8,Lfoot:0x3ea36c};
+const COL_JOINT_Y=0xffcf4a;
+let colorMode='color';
+const MAT_BODY=new THREE.MeshStandardMaterial({color:COL_BODY,roughness:0.72});
+const MAT_JOINT=new THREE.MeshStandardMaterial({color:COL_JOINT,roughness:0.6});
+let PART='';
+const pickables=[], partsByJoint={}, jointSpheres={}, pivots={}, handRig={};
+
+function pivot(parent,key,pos){const g=new THREE.Group();g.position.set(pos[0],pos[1],pos[2]);g.rotation.order='ZXY';parent.add(g);if(key)pivots[key]=g;return g;}
+function addMesh(parent,geo,mat,joint,pos,scale){
+  const m=new THREE.Mesh(geo,mat.clone());
+  if(pos)m.position.set(pos[0],pos[1],pos[2]);
+  if(scale)m.scale.set(scale[0],scale[1],scale[2]);
+  m.castShadow=true;m.userData.joint=joint;m.userData.part=PART;parent.add(m);pickables.push(m);
+  (partsByJoint[joint]=partsByJoint[joint]||[]).push(m);
+  return m;
+}
+const cap=(r,len)=>new THREE.CapsuleGeometry(r,Math.max(len,0.001),4,12);
+const sph=r=>new THREE.SphereGeometry(r,22,16);
+function jointSphere(parent,key,r){
+  const m=new THREE.Mesh(sph(r),MAT_JOINT.clone());m.castShadow=true;m.userData.joint=key;parent.add(m);
+  m.userData.isJoint=true;pickables.push(m);jointSpheres[key]=m;return m;
+}
+
+const root=new THREE.Group();scene.add(root);
+const body=pivot(root,'body',[0,0.95,0]);
+PART='pelvis';addMesh(body,sph(1),MAT_BODY,'body',[0,-0.01,0],[0.15,0.1,0.11]);
+const waist=pivot(body,'waist',[0,0.06,0]);
+PART='abdomen';addMesh(waist,cap(0.1,0.1),MAT_BODY,'waist',[0,0.1,0],[1.2,1,0.85]);
+const chest=pivot(waist,'chest',[0,0.18,0]);
+PART='chest';addMesh(chest,sph(1),MAT_BODY,'chest',[0,0.14,0],[0.17,0.16,0.11]);
+const neck=pivot(chest,'neck',[0,0.29,0]);jointSphere(neck,'neck',0.045);
+PART='neck';addMesh(neck,cap(0.04,0.05),MAT_BODY,'neck',[0,0.045,0]);
+const head=pivot(neck,'head',[0,0.09,0]);
+PART='head';addMesh(head,sph(1),MAT_BODY,'head',[0,0.11,0],[0.1,0.12,0.11]);
+const nose=addMesh(head,new THREE.ConeGeometry(0.018,0.04,12),MAT_JOINT,'head',[0,0.1,0.115]);nose.rotation.x=Math.PI/2;nose.userData.accent=true;
+
+function buildHand(wr,s){
+  const key='wrist'+s, k=s==='L'?1:-1;
+  const hd={fingers:[],thumb:null,k};PART='hand';
+  addMesh(wr,new THREE.BoxGeometry(0.03,0.085,0.08),MAT_BODY,key,[0,-0.05,0]);
+  [[0.028,0.034,0.028],[0.009,0.04,0.032],[-0.01,0.037,0.03],[-0.028,0.03,0.025]].forEach(([z,l1,l2])=>{
+    const b=pivot(wr,null,[0,-0.092,z]);
+    addMesh(b,cap(0.0095,l1-0.019),MAT_BODY,key,[0,-l1/2,0]);
+    const m=pivot(b,null,[0,-l1,0]);
+    addMesh(m,cap(0.009,l2-0.018),MAT_BODY,key,[0,-l2/2,0]);
+    hd.fingers.push([b,m]);
+  });
+  const tb=pivot(wr,null,[-k*0.012,-0.03,0.038]);
+  tb.rotation.set(-50*DEG,0,-k*20*DEG);
+  const t1=pivot(tb,null,[0,0,0]);addMesh(t1,cap(0.011,0.01),MAT_BODY,key,[0,-0.016,0]);
+  const t2=pivot(t1,null,[0,-0.032,0]);addMesh(t2,cap(0.01,0.008),MAT_BODY,key,[0,-0.014,0]);
+  hd.thumb=[t1,t2];
+  handRig[s]=hd;
+}
+
+['L','R'].forEach(s=>{
+  const sx=s==='L'?1:-1;
+  const sh=pivot(chest,'shoulder'+s,[0.2*sx,0.25,0]);jointSphere(sh,'shoulder'+s,0.055);
+  PART='upperArm';addMesh(sh,cap(0.045,0.19),MAT_BODY,'shoulder'+s,[0,-0.14,0]);
+  const el=pivot(sh,'elbow'+s,[0,-0.28,0]);jointSphere(el,'elbow'+s,0.045);
+  PART='foreArm';addMesh(el,cap(0.04,0.17),MAT_BODY,'elbow'+s,[0,-0.125,0]);
+  const wr=pivot(el,'wrist'+s,[0,-0.25,0]);jointSphere(wr,'wrist'+s,0.035);
+  buildHand(wr,s);
+  const hp=pivot(body,'hip'+s,[0.09*sx,-0.05,0]);jointSphere(hp,'hip'+s,0.07);
+  PART='thigh';addMesh(hp,cap(0.065,0.28),MAT_BODY,'hip'+s,[0,-0.21,0]);
+  const kn=pivot(hp,'knee'+s,[0,-0.42,0]);jointSphere(kn,'knee'+s,0.055);
+  PART='shin';addMesh(kn,cap(0.05,0.3),MAT_BODY,'knee'+s,[0,-0.2,0]);
+  const an=pivot(kn,'ankle'+s,[0,-0.41,0]);jointSphere(an,'ankle'+s,0.042);
+  PART='foot';addMesh(an,new THREE.BoxGeometry(0.085,0.06,0.22),MAT_BODY,'ankle'+s,[0,-0.04,0.05]);
+});
+
+/* ================= 状態 ================= */
+let pose=makePose(PRESETS[0]);
+let cam={...CAM_DEFAULT};
+let sel='shoulderR';
+let currentId=null;
+let lib={poses:[]};
+let hist=[],hIdx=-1;
+
+/* ================= 描画 ================= */
+let needs=true;
+const requestRender=()=>{needs=true;};
+(function loop(){requestAnimationFrame(loop);if(needs){needs=false;renderer.render(scene,camera);}})();
+
+const box=new THREE.Box3();
+function applyPose(noGround){
+  JORDER.forEach(k=>{
+    const d=JDEF[k],v=pose.j[k],m=d.side==='R'?-1:1;
+    pivots[k].rotation.set(d.map.x*v.x*DEG,d.map.y*v.y*DEG*m,d.map.z*v.z*DEG*m);
+  });
+  ['L','R'].forEach(s=>{
+    const h=HANDS[pose.hands[s]]||HANDS.relax, hd=handRig[s];
+    hd.fingers.forEach(([b,m],i)=>{b.rotation.set(-h.sp[i]*DEG,0,-hd.k*h.c[i+1]*DEG);m.rotation.set(0,0,-hd.k*h.c[i+1]*1.1*DEG);});
+    hd.thumb[0].rotation.set(0,0,-hd.k*h.c[0]*DEG);
+    hd.thumb[1].rotation.set(0,0,-hd.k*h.c[0]*0.8*DEG);
+  });
+  if(noGround){requestRender();return;}
+  // 一番低いところが床につくように
+  root.position.y=0;root.updateMatrixWorld(true);
+  box.setFromObject(root,true);
+  root.position.y=-box.min.y+(pose.j.body.h||0)/100;
+  requestRender();
+}
+function highlight(k){
+  pickables.forEach(m=>{
+    const u=m.userData,jk=u.joint,side=JDEF[jk].side||'';
+    let c;
+    if(u.isJoint&&jk===k)c=COL_SEL;
+    else if(colorMode!=='color')c=(u.isJoint||u.accent)?PAL.C.j:PAL.C.b;
+    else if(u.isJoint)c=COL_JOINT_Y;
+    else if(u.accent)c=0xd4b293;
+    else c=SEGCOL[side+u.part]||SEGCOL[u.part]||PAL.C.b;
+    m.material.color.setHex(c);
+    m.material.emissive.setHex(!u.isJoint&&jk===k?0x2a1050:0x000000);
+  });
+  requestRender();
+}
+function updateCamera(){
+  const th=cam.theta*DEG,ph=cam.phi*DEG;
+  camera.position.set(cam.tx+cam.r*Math.sin(ph)*Math.sin(th),cam.ty+cam.r*Math.cos(ph),cam.tz+cam.r*Math.sin(ph)*Math.cos(th));
+  camera.lookAt(cam.tx,cam.ty,cam.tz);
+  requestRender();
+}
+function resize(){
+  const r=$('#view').getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(r.width,r.height,false);
+  camera.aspect=r.width/r.height;camera.updateProjectionMatrix();requestRender();
+}
+if(window.ResizeObserver)new ResizeObserver(resize).observe($('#view'));
+window.addEventListener('resize',resize);
+
+function renderImage(w,h,o){
+  o=o||{};
+  const prevPR=renderer.getPixelRatio(),size=renderer.getSize(new THREE.Vector2());
+  grid.visible=false;shadowPlane.visible=o.shadow!==false;
+  const keepMode=colorMode;colorMode=o.color?'color':'mono';highlight(null);
+  renderer.setPixelRatio(1);renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+  const keepCam=cam;
+  if(o.fit){cam=fitCam(cam,w/h);updateCamera();}
+  renderer.setClearColor(0xffffff,o.transparent?0:1);
+  renderer.render(scene,camera);
+  const url=renderer.domElement.toDataURL(o.type||'image/png',o.q);
+  if(o.fit){cam=keepCam;updateCamera();}
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(prevPR);renderer.setSize(size.x,size.y,false);
+  camera.aspect=size.x/size.y;camera.updateProjectionMatrix();
+  grid.visible=true;shadowPlane.visible=true;colorMode=keepMode;highlight(sel);
+  requestRender();
+  return url;
+}
+const makeThumb=()=>renderImage(200,200,{type:'image/jpeg',q:0.75,fit:true,color:true});
+// 全身が画面に収まるカメラ位置を計算（角度はそのまま）
+const _sph=new THREE.Sphere();
+function fitCam(c,aspect,k){
+  root.updateMatrixWorld(true);box.setFromObject(root,true);box.getBoundingSphere(_sph);
+  const v=35*DEG,hf=2*Math.atan(Math.tan(v/2)*aspect),f=Math.min(v,hf);
+  return {...c,tx:_sph.center.x,ty:_sph.center.y,tz:_sph.center.z,r:clamp(_sph.radius/Math.sin(f/2)*(k||1),0.8,10)};
+}
+
+/* ================= タッチ操作（カメラ・選択） ================= */
+const ptrs=new Map();let moved=false,tapOK=false,pinch=null;
+const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pinchInfo(){const a=[...ptrs.values()];return {d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};}
+function pan(dx,dy){
+  const s=cam.r*0.0016;
+  const right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0);
+  const up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1);
+  cam.tx+=-dx*s*right.x+dy*s*up.x;cam.ty+=-dx*s*right.y+dy*s*up.y;cam.tz+=-dx*s*right.z+dy*s*up.z;
+}
+function pick(x,y){
+  const r=canvas.getBoundingClientRect();
+  ndc.set(((x-r.left)/r.width)*2-1,-((y-r.top)/r.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  const hit=raycaster.intersectObjects(pickables,false)[0];
+  if(hit&&hit.object.userData.joint)selectJoint(hit.object.userData.joint,true);
+}
+function hideHint(){const h=$('#hint');if(h&&h.style.opacity!=='0'){h.style.opacity='0';setTimeout(()=>h.remove(),700);}}
+/* ---- ドラッグでポーズ ---- */
+let dragMode='pull',drag=null,mirrorOn=false,rot=null;
+const otherSide=k=>{const d=JDEF[k];return d.side?d.base+(d.side==='L'?'R':'L'):null;};
+function mirrorSync(keys){
+  if(!mirrorOn)return;
+  keys.forEach(k=>{const o=otherSide(k);if(o)pose.j[o]={...pose.j[k]};});
+}
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_eu=new THREE.Euler();
+function hitAt(x,y){
+  const r=canvas.getBoundingClientRect();
+  ndc.set(((x-r.left)/r.width)*2-1,-((y-r.top)/r.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  return raycaster.intersectObjects(pickables,false)[0]||null;
+}
+// 触った部分 → どう動かすか
+function dragPlan(m){
+  const u=m.userData,j=u.joint,d=JDEF[j],s=d.side;
+  if(s){
+    const b=d.base;
+    if(b==='shoulder'||(b==='elbow'&&u.isJoint))return {type:'aim',joint:'shoulder'+s,eff:()=>pivots['elbow'+s],sel:'shoulder'+s};
+    if(b==='elbow'||b==='wrist')return {type:'ik',upper:'shoulder'+s,mid:'elbow'+s,end:'wrist'+s,sel:u.isJoint?'wrist'+s:j};
+    if(b==='hip'||(b==='knee'&&u.isJoint))return {type:'aim',joint:'hip'+s,eff:()=>pivots['knee'+s],sel:'hip'+s};
+    if(b==='knee'||b==='ankle')return {type:'ik',upper:'hip'+s,mid:'knee'+s,end:'ankle'+s,sel:u.isJoint?'ankle'+s:j};
+  }
+  if(j==='head'||j==='neck')return {type:'aim',joint:'neck',eff:()=>headTip,sel:'neck'};
+  if(j==='chest'||j==='waist')return {type:'aim',joint:'waist',eff:()=>pivots.neck,sel:'waist'};
+  return null;
+}
+const headTip=new THREE.Object3D();headTip.position.set(0,0.12,0);pivots.head.add(headTip);
+function wrapDeg(v){v=((v+180)%360+360)%360-180;return v;}
+// 回転（クォータニオン）→ スライダーの値へ
+function setJointFromQuat(k,q){
+  const d=JDEF[k],m=d.side==='R'?-1:1;
+  _eu.setFromQuaternion(q,'ZXY');
+  const cands=[[_eu.x,_eu.y,_eu.z],[Math.PI-_eu.x,_eu.y+Math.PI,_eu.z+Math.PI]];
+  let best=null,bs=1e9;
+  cands.forEach(c=>{
+    const raw={x:c[0],y:c[1],z:c[2]},vals={};let sc=0;
+    ['x','y','z'].forEach(ax=>{
+      const a=d.axes.find(t=>t[0]===ax);
+      let v=wrapDeg(raw[ax]/DEG/(d.map[ax]*(ax==='x'?1:m)));
+      if(!a){sc+=Math.abs(v)*3;return;}
+      const cl=clamp(v,a[2],a[3]);sc+=Math.abs(v-cl)*4+Math.abs(cl-pose.j[k][ax])*0.3;
+      vals[ax]=Math.round(cl);
+    });
+    if(sc<bs){bs=sc;best=vals;}
+  });
+  Object.assign(pose.j[k],best);
+}
+// pivotを回して、effの位置がtargetWに近づくように
+function aimJoint(k,effObj,targetW){
+  const pv=pivots[k];
+  root.updateMatrixWorld(true);
+  const o=pv.getWorldPosition(new THREE.Vector3());
+  const a=effObj.getWorldPosition(new THREE.Vector3()).sub(o);
+  const b=targetW.clone().sub(o);
+  if(a.lengthSq()<1e-8||b.lengthSq()<1e-8)return;
+  pv.parent.getWorldQuaternion(_q2);_q2.invert();
+  a.applyQuaternion(_q2).normalize();b.applyQuaternion(_q2).normalize();
+  _q.setFromUnitVectors(a,b);
+  const nq=_q.clone().multiply(pv.quaternion);
+  setJointFromQuat(k,nq);
+  applyPose(true);
+}
+function solveIK(pl,targetW){
+  root.updateMatrixWorld(true);
+  const S=pivots[pl.upper].getWorldPosition(new THREE.Vector3());
+  const E=pivots[pl.mid].getWorldPosition(new THREE.Vector3());
+  const W=pivots[pl.end].getWorldPosition(new THREE.Vector3());
+  const L1=S.distanceTo(E),L2=E.distanceTo(W);
+  const dist=clamp(S.distanceTo(targetW),Math.abs(L1-L2)+0.005,L1+L2-0.002);
+  const cosA=clamp((L1*L1+L2*L2-dist*dist)/(2*L1*L2),-1,1);
+  const bend=180-Math.acos(cosA)/DEG;
+  const md=JDEF[pl.mid].axes[0];
+  pose.j[pl.mid].x=Math.round(clamp(bend,md[2],md[3]));
+  applyPose(true);
+  aimJoint(pl.upper,pivots[pl.end],targetW);
+}
+function dragMove(x,y){
+  const r=canvas.getBoundingClientRect();
+  ndc.set(((x-r.left)/r.width)*2-1,-((y-r.top)/r.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  const P=new THREE.Vector3();
+  if(!raycaster.ray.intersectPlane(drag.plane,P))return;
+  const T=P.add(drag.offset);
+  if(drag.plan.type==='aim'){aimJoint(drag.plan.joint,drag.plan.eff(),T);mirrorSync([drag.plan.joint]);}
+  else{solveIK(drag.plan,T);mirrorSync([drag.plan.upper,drag.plan.mid]);}
+  if(mirrorOn)applyPose(true);
+}
+function startDrag(hit){
+  const plan=dragPlan(hit.object);if(!plan)return false;
+  const effObj=plan.type==='aim'?plan.eff():pivots[plan.end];
+  root.updateMatrixWorld(true);
+  const effW=effObj.getWorldPosition(new THREE.Vector3());
+  const n=camera.getWorldDirection(new THREE.Vector3());
+  drag={plan,plane:new THREE.Plane().setFromNormalAndCoplanarPoint(n,hit.point),offset:effW.sub(hit.point)};
+  if(sel!==plan.sel){sel=plan.sel;renderChips(true);highlight(sel);}
+  return true;
+}
+function endDrag(){
+  if(!drag&&!rot)return;
+  drag=null;rot=null;
+  JORDER.forEach(k=>{for(const ax in pose.j[k])pose.j[k][ax]=Math.round(pose.j[k][ax]);});
+  applyPose();renderControls();commit();
+}
+// 「回す」ドラッグ：横＝左右系、縦＝前後系
+const ROT_H={body:'y',waist:'z',chest:'z',neck:'y',head:'y',shoulder:'z',elbow:'y',wrist:'z',hip:'z',knee:null,ankle:'z'};
+function startRotate(hit){
+  const j=hit.object.userData.joint,d=JDEF[j],base=d.base||j;
+  root.updateMatrixWorld(true);
+  const bx=new THREE.Vector3(1,0,0).applyQuaternion(pivots.body.getWorldQuaternion(new THREE.Quaternion()));
+  const cr=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+  const sx=Math.sign(cr.dot(bx))||1;
+  const h=ROT_H[base];let sh=1;
+  if(h==='z')sh=d.side?sx*(d.side==='L'?1:-1):-sx;
+  else if(h==='y'&&!d.side)sh=sx;
+  rot={j,h,sh,sv:d.side?1:-1};
+  if(sel!==j){sel=j;renderChips(true);highlight(sel);}
+  return true;
+}
+function rotateMove(dx,dy){
+  const d=JDEF[rot.j],v=pose.j[rot.j];
+  const add=(ax,amt)=>{const a=d.axes.find(t=>t[0]===ax);if(!a)return;v[ax]=clamp(v[ax]+amt,a[2],a[3]);};
+  if(rot.h)add(rot.h,dx*0.5*rot.sh);
+  add('x',-dy*0.5*rot.sv);
+  mirrorSync([rot.j]);
+  applyPose(true);
+}
+
+let downHit=null;
+canvas.addEventListener('pointerdown',e=>{
+  hideHint();
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
+  if(ptrs.size===1){moved=false;tapOK=true;downHit=dragMode!=='off'?hitAt(e.clientX,e.clientY):null;}
+  else{tapOK=false;if(drag||rot)endDrag();downHit=null;pinch=ptrs.size===2?pinchInfo():null;}
+});
+canvas.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){
+    if(!moved&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>6){
+      moved=true;
+      if(downHit&&!(dragMode==='rotate'?startRotate(downHit):startDrag(downHit)))downHit=null;
+    }
+    if(!moved)return;
+    if(rot)rotateMove(dx,dy);
+    else if(drag)dragMove(e.clientX,e.clientY);
+    else{cam.theta-=dx*0.45;cam.phi=clamp(cam.phi-dy*0.45,5,175);updateCamera();}
+  }else if(ptrs.size===2){
+    const n=pinchInfo();
+    if(pinch){cam.r=clamp(cam.r*pinch.d/n.d,0.8,10);pan(n.mx-pinch.mx,n.my-pinch.my);}
+    pinch=n;updateCamera();
+  }
+});
+function endPtr(e){
+  if(!ptrs.has(e.pointerId))return;
+  if(e.type==='pointerup'&&ptrs.size===1&&tapOK&&!moved)pick(e.clientX,e.clientY);
+  ptrs.delete(e.pointerId);
+  if((drag||rot)&&ptrs.size===0)endDrag();
+  if(ptrs.size<2)pinch=null;
+  if(ptrs.size===1){moved=true;tapOK=false;}
+  if(ptrs.size===0){downHit=null;saveCurrent();}
+}
+canvas.addEventListener('pointerup',endPtr);
+canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.r=clamp(cam.r*(1+Math.sign(e.deltaY)*0.08),0.8,10);updateCamera();},{passive:false});
+
+const CAMS=[['正面',0,85],['ななめ',35,80],['横',90,85],['後ろ',180,85],['あおり',15,100],['見下ろし',20,45],['全身',null,null]];
+$('#camChips').innerHTML=CAMS.map((c,i)=>`<button class="cchip" data-c="${i}">${c[0]}</button>`).join('');
+$('#camChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]');if(!b)return;
+  const c=CAMS[+b.dataset.c];
+  if(c[1]!==null)cam={...cam,theta:c[1],phi:c[2]};
+  cam=fitCam(cam,camera.aspect,1.12);cam.ty-=cam.r*0.03;updateCamera();saveCurrent();
+});
+
+/* ================= パネル ================= */
+function selectJoint(k,fromTap){
+  sel=k;renderChips(fromTap);renderControls();highlight(sel);saveCurrent();
+}
+function renderChips(scroll){
+  const el=$('#jchips');
+  el.innerHTML=JORDER.map(k=>`<button class="chip ${(JDEF[k].side||'').toLowerCase()} ${k===sel?'on':''}" data-j="${k}">${JDEF[k].label}</button>`).join('');
+  const on=el.querySelector('.on');
+  if(on){const l=on.offsetLeft-el.clientWidth/2+on.offsetWidth/2;el.scrollTo({left:l,behavior:scroll?'smooth':'auto'});}
+}
+$('#jchips').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)selectJoint(b.dataset.j);});
+
+const QA_GROUP={shoulder:'arm',elbow:'arm',wrist:'arm',hip:'leg',knee:'leg',ankle:'leg',neck:'head',head:'head',waist:'torso',chest:'torso'};
+// [ラベル, 種類, 関節, 軸/方向, 量]  g=体の向きを基準に関節の先を動かす / f=角度を直接
+const QA={
+  leg:[['ひざを閉じる','g','hip','in',0.012],['ひざを開く','g','hip','out',0.012],['脚を前へ','g','hip','fwd',0.012],['脚を後ろへ','g','hip','back',0.012],
+       ['内股','f','hip','y',-3],['がに股','f','hip','y',3],['ひざを曲げる','f','knee','x',3],['ひざを伸ばす','f','knee','x',-3],
+       ['つま先を上げる','f','ankle','x',3],['つま先を下げる','f','ankle','x',-3]],
+  arm:[['脇をしめる','g','shoulder','in',0.012],['脇を開く','g','shoulder','out',0.012],['腕を前へ','g','shoulder','fwd',0.012],['腕を後ろへ','g','shoulder','back',0.012],
+       ['ひじを上げる','g','shoulder','up',0.012],['ひじを下げる','g','shoulder','down',0.012],['ひじを曲げる','f','elbow','x',3],['ひじを伸ばす','f','elbow','x',-3]],
+  head:[['うつむく','f','neck','x',3],['上を向く','f','neck','x',-3],['右を向く','f','neck','y',-3],['左を向く','f','neck','y',3],['右にかしげる','f','head','z',3],['左にかしげる','f','head','z',-3]],
+  torso:[['前かがみ','f','waist','x',3],['反る','f','waist','x',-3],['右にひねる','f','chest','y',-3],['左にひねる','f','chest','y',3],['右に傾く','f','waist','z',3],['左に傾く','f','waist','z',-3]]
+};
+function doQA(q){
+  const d=JDEF[sel],side=d.side||'R';
+  const k=q[2]+(['neck','head','waist','chest'].includes(q[2])?'':side);
+  if(q[1]==='f'){
+    const a=JDEF[k].axes.find(t=>t[0]===q[3]);
+    pose.j[k][q[3]]=clamp(pose.j[k][q[3]]+q[4],a[2],a[3]);
+    mirrorSync([k]);applyPose(true);return;
+  }
+  // 体の向きを基準に、ひざ（ひじ）を少し動かす
+  const effK=(q[2]==='hip'?'knee':'elbow')+side;
+  const frame=q[2]==='hip'?pivots.body:pivots.chest;
+  root.updateMatrixWorld(true);
+  const fq=frame.getWorldQuaternion(new THREE.Quaternion());
+  const out=new THREE.Vector3(side==='L'?1:-1,0,0).applyQuaternion(fq);
+  const dirs={in:out.clone().negate(),out,fwd:new THREE.Vector3(0,0,1).applyQuaternion(fq),up:new THREE.Vector3(0,1,0).applyQuaternion(fq)};
+  dirs.back=dirs.fwd.clone().negate();dirs.down=dirs.up.clone().negate();
+  const T=pivots[effK].getWorldPosition(new THREE.Vector3()).addScaledVector(dirs[q[3]],q[4]);
+  aimJoint(k,pivots[effK],T);mirrorSync([k]);if(mirrorOn)applyPose(true);
+}
+function renderControls(){
+  const d=JDEF[sel];
+  const limb=d.side?(['shoulder','elbow','wrist'].includes(d.base)?'腕':'脚'):'';
+  let h=`<div class="jhead"><h2>${d.label}${mirrorOn&&d.side?'<span class="mbadge">⇆左右同時</span>':''}</h2><div class="jbtns"><button class="minibtn" data-act="resetJ">リセット</button>`;
+  if(d.side)h+=`<button class="minibtn" data-act="copyJ">反対側へコピー</button><button class="minibtn" data-act="copyLimb">${limb}ごとコピー</button>`;
+  h+=`</div></div>`;
+  const qg=QA_GROUP[d.base||sel];
+  if(qg){
+    h+=`<div class="sub">ワンタッチ調整（長押しで続けて動くよ）</div><div class="qa">`+QA[qg].map((q,i)=>`<button data-qa="${i}">${q[0]}</button>`).join('')+`</div><div class="sub">細かく調整</div>`;
+  }
+  d.axes.forEach(([ax,label,mn,mx,unit])=>{
+    const v=pose.j[sel][ax];
+    h+=`<div class="axis"><div class="top"><span>${label}</span><span class="val" id="val_${ax}">${v}${unit||'°'}</span></div>
+    <div class="row"><button class="pm" data-pm="-1" data-ax="${ax}">−</button>
+    <input type="range" min="${mn}" max="${mx}" step="1" value="${v}" data-ax="${ax}">
+    <button class="pm" data-pm="1" data-ax="${ax}">＋</button></div></div>`;
+  });
+  if(d.base==='wrist'){
+    const cur=pose.hands[d.side];
+    h+=`<div class="sub">${d.side==='R'?'右':'左'}手の形</div><div class="chips wrap">`+
+      Object.entries(HANDS).map(([k,v])=>`<button class="chip ${k===cur?'on':''}" data-hand="${k}">${v.label}</button>`).join('')+`</div>`;
+  }
+  $('#controls').innerHTML=h;
+}
+function setVal(ax,v){
+  const a=JDEF[sel].axes.find(x=>x[0]===ax);if(!a)return;
+  v=clamp(Math.round(v),a[2],a[3]);
+  pose.j[sel][ax]=v;mirrorSync([sel]);
+  const vl=$('#val_'+ax);if(vl)vl.textContent=v+(a[4]||'°');
+  const sl=$(`#controls input[data-ax="${ax}"]`);if(sl&&+sl.value!==v)sl.value=v;
+  applyPose();
+}
+function commit(){pushHistory();saveCurrent();}
+
+const ctr=$('#controls');
+ctr.addEventListener('input',e=>{if(e.target.matches('input[type=range]'))setVal(e.target.dataset.ax,+e.target.value);});
+ctr.addEventListener('change',e=>{if(e.target.matches('input[type=range]'))commit();});
+let rep=null,repT=null;
+function stopRep(){if(repT||rep){clearTimeout(repT);clearInterval(rep);repT=rep=null;commit();}}
+let qaRep=null,qaT=null;
+function stopQA(){if(qaT||qaRep){clearTimeout(qaT);clearInterval(qaRep);qaT=qaRep=null;applyPose();renderControls();commit();}}
+ctr.addEventListener('pointerdown',e=>{
+  const qb=e.target.closest('[data-qa]');
+  if(qb){
+    e.preventDefault();
+    const q=QA[QA_GROUP[JDEF[sel].base||sel]][+qb.dataset.qa];
+    doQA(q);qaT=setTimeout(()=>{qaRep=setInterval(()=>doQA(q),70);},400);
+    return;
+  }
+  const b=e.target.closest('[data-pm]');if(!b)return;
+  e.preventDefault();
+  const ax=b.dataset.ax,st=+b.dataset.pm;
+  const step=()=>setVal(ax,pose.j[sel][ax]+st);
+  step();
+  repT=setTimeout(()=>{rep=setInterval(step,60);},400);
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>ctr.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('[data-pm]'))stopRep();},true));
+document.addEventListener('pointerup',()=>{if(repT||rep)stopRep();if(qaT||qaRep)stopQA();});
+document.addEventListener('pointercancel',()=>{if(qaT||qaRep)stopQA();});
+ctr.addEventListener('click',e=>{
+  const hb=e.target.closest('[data-hand]');
+  if(hb){pose.hands[JDEF[sel].side]=hb.dataset.hand;if(mirrorOn){pose.hands.L=pose.hands.R=hb.dataset.hand;}applyPose();renderControls();commit();return;}
+  const ab=e.target.closest('[data-act]');if(!ab)return;
+  const d=JDEF[sel];
+  if(ab.dataset.act==='resetJ'){pose.j[sel]=zj(sel);mirrorSync([sel]);applyPose();renderControls();commit();toast(d.label+'をリセットしたよ');}
+  else if(ab.dataset.act==='copyJ'){const o=d.base+(d.side==='L'?'R':'L');pose.j[o]={...pose.j[sel]};applyPose();commit();toast(`${JDEF[o].label}にコピーしたよ`);}
+  else if(ab.dataset.act==='copyLimb'){
+    const arm=['shoulder','elbow','wrist'].includes(d.base);
+    const os=d.side==='L'?'R':'L';
+    (arm?['shoulder','elbow','wrist']:['hip','knee','ankle']).forEach(b=>{pose.j[b+os]={...pose.j[b+d.side]};});
+    if(arm)pose.hands[os]=pose.hands[d.side];
+    applyPose();commit();toast(`${os==='R'?'右':'左'}${arm?'腕':'脚'}にコピーしたよ`);
+  }
+});
+
+/* ================= 元に戻す ================= */
+function updUndo(){$('#btnUndo').disabled=hIdx<=0;$('#btnRedo').disabled=hIdx>=hist.length-1;}
+function pushHistory(){
+  const s=JSON.stringify(pose);
+  if(s===hist[hIdx])return;
+  hist=hist.slice(0,hIdx+1);hist.push(s);
+  if(hist.length>100)hist.shift();
+  hIdx=hist.length-1;updUndo();
+}
+function restoreHist(){pose=JSON.parse(hist[hIdx]);applyPose();renderControls();saveCurrent();updUndo();}
+const DMODES={pull:['✋','引っ張る：触ったところが指についてくるよ'],rotate:['🔄','回す：横に動かすと左右、縦に動かすと前後に回るよ'],off:['🎥','OFF：人形を触ってもカメラだけ動くよ']};
+function updDragBtn(){const b=$('#btnDrag');b.textContent=DMODES[dragMode][0];b.classList.toggle('on',dragMode!=='off');}
+$('#btnDrag').onclick=()=>{dragMode=dragMode==='pull'?'rotate':dragMode==='rotate'?'off':'pull';updDragBtn();saveCurrent();toast(DMODES[dragMode][1]);};
+function updMirrorBtn(){$('#btnMirror').classList.toggle('on',mirrorOn);}
+$('#btnMirror').onclick=()=>{mirrorOn=!mirrorOn;updMirrorBtn();renderControls();saveCurrent();toast(mirrorOn?'左右同時ON：片方を動かすと反対側も一緒に動くよ':'左右同時OFF');};
+updDragBtn();updMirrorBtn();
+$('#btnUndo').onclick=()=>{if(hIdx>0){hIdx--;restoreHist();}};
+$('#btnRedo').onclick=()=>{if(hIdx<hist.length-1){hIdx++;restoreHist();}};
+
+/* ================= 保存 ================= */
+function saveCurrent(){try{localStorage.setItem(LS_CUR,JSON.stringify({pose,cam,currentId,sel,dragMode,mirrorOn}));}catch(_){}}
+function saveLib(){
+  try{localStorage.setItem(LS_LIB,JSON.stringify(lib));return true;}
+  catch(e){toast('保存できなかったよ…容量がいっぱいかも。古いポーズを消すかJSONに書き出してね');return false;}
+}
+function validThumb(t){return typeof t==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(t)?t:'';}
+function curItem(){return currentId?lib.poses.find(p=>p.id===currentId):null;}
+function updateCurName(){const c=curItem();$('#curName').textContent=c?`「${c.name}」を編集中`:'新しいポーズ';}
+
+$('#btnSave').onclick=async()=>{
+  const cur=curItem();
+  const buttons=[{label:'やめる',value:null}];
+  if(cur)buttons.push({label:'上書き保存',value:'over'});
+  buttons.push({label:'新しく保存',value:'new',primary:true});
+  const r=await dialog({title:'ポーズを保存',msg:cur?`「${cur.name}」を開いているよ。上書きするか、新しく保存するか選んでね`:'名前をつけて保存してね',input:{value:cur?cur.name:'',placeholder:'例：ピース（座り）'},buttons});
+  if(!r.btn)return;
+  const name=(r.value||'').trim().slice(0,60)||'名前なし';
+  const thumb=makeThumb(),now=Date.now();
+  if(r.btn==='over'&&cur){Object.assign(cur,{name,pose:clone(pose),cam:{...cam},thumb,updatedAt:now});}
+  else{const it={id:uid(),name,pose:clone(pose),cam:{...cam},thumb,createdAt:now,updatedAt:now};lib.poses.unshift(it);currentId=it.id;}
+  if(saveLib()){updateCurName();saveCurrent();toast('保存したよ');}
+};
+
+function openSheet(id){$(id).classList.remove('hidden');}
+function closeSheets(){document.querySelectorAll('#presetLayer,#libLayer,#menuLayer,#expLayer,#impLayer').forEach(l=>l.classList.add('hidden'));}
+document.querySelectorAll('#presetLayer,#libLayer,#menuLayer,#expLayer,#impLayer').forEach(l=>{
+  l.addEventListener('click',e=>{if(e.target===l||e.target.closest('[data-close]'))l.classList.add('hidden');});
+});
+
+// 保存一覧
+$('#btnLib').onclick=()=>{$('#libSearch').value='';renderLib();openSheet('#libLayer');};
+$('#libSearch').addEventListener('input',renderLib);
+function renderLib(){
+  const q=$('#libSearch').value.trim().toLowerCase();
+  const list=lib.poses.filter(p=>!q||p.name.toLowerCase().includes(q));
+  $('#libCount').textContent=q?`${list.length}件見つかったよ（全${lib.poses.length}件）`:`${lib.poses.length}件保存されているよ`;
+  $('#libList').innerHTML=list.length?list.map(p=>`<div class="item ${p.id===currentId?'cur':''}" data-id="${esc(p.id)}">
+    <img src="${esc(validThumb(p.thumb))}" alt="">
+    <div class="meta"><div class="nm">${esc(p.name)}${p.id===currentId?' <span style="color:var(--accent);font-size:11px">（編集中）</span>':''}</div>
+    <div class="dt">${fmt(p.updatedAt)}</div>
+    <div class="acts"><button data-a="open">開く</button><button data-a="over">今のポーズで上書き</button><button data-a="rename">名前変更</button><button data-a="del" class="danger">削除</button></div></div></div>`).join('')
+    :`<div class="empty">${q?'見つからなかったよ':'まだ保存したポーズはないよ<br>💾保存から追加してね'}</div>`;
+}
+$('#libList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.closest('.item').dataset.id;const p=lib.poses.find(x=>x.id===id);if(!p)return;
+  const a=b.dataset.a;
+  if(a==='open'){
+    pose=normalizePose(p.pose);const c=normCam(p.cam);if(c)cam=c;
+    currentId=p.id;applyPose();updateCamera();renderControls();pushHistory();saveCurrent();updateCurName();
+    closeSheets();toast(`「${p.name}」を開いたよ`);
+  }else if(a==='over'){
+    if(!await confirmDlg(`「${p.name}」を今のポーズで上書きするよ。いい？`,'上書きする'))return;
+    Object.assign(p,{pose:clone(pose),cam:{...cam},thumb:makeThumb(),updatedAt:Date.now()});
+    currentId=p.id;if(saveLib()){renderLib();updateCurName();saveCurrent();toast('上書きしたよ');}
+  }else if(a==='rename'){
+    const r=await dialog({title:'名前を変える',input:{value:p.name},buttons:[{label:'やめる',value:null},{label:'変更する',value:'ok',primary:true}]});
+    if(!r.btn)return;
+    p.name=(r.value||'').trim().slice(0,60)||'名前なし';p.updatedAt=Date.now();
+    if(saveLib()){renderLib();updateCurName();toast('名前を変えたよ');}
+  }else if(a==='del'){
+    if(!await confirmDlg(`「${p.name}」を削除するよ。元に戻せないけどいい？`,'削除する',true))return;
+    lib.poses=lib.poses.filter(x=>x.id!==id);
+    if(currentId===id){currentId=null;saveCurrent();}
+    if(saveLib()){renderLib();updateCurName();toast('削除したよ');}
+  }
+});
+
+// JSON
+$('#btnExportJson').onclick=async()=>{
+  if(!lib.poses.length){toast('保存したポーズがまだないよ');return;}
+  const txt=JSON.stringify({app:'poseMaker',version:1,exportedAt:new Date().toISOString(),poses:lib.poses});
+  const fname=`poses_${ymd()}.json`;
+  const r=await dialog({title:'JSONを書き出す',msg:`${lib.poses.length}件のポーズを書き出すよ`,buttons:[{label:'やめる',value:null},{label:'テキストをコピー',value:'copy'},{label:'ファイルで保存',value:'file',primary:true}]});
+  if(r.btn==='copy')copyText(txt);
+  else if(r.btn==='file')shareOrDownload(new File([txt],fname,{type:'application/json'}),'テキストをコピー');
+};
+$('#btnImportJson').onclick=async()=>{
+  const r=await dialog({title:'JSONを読み込む',msg:'同じポーズ（同じID）があったら上書きして、ほかは追加するよ',buttons:[{label:'やめる',value:null},{label:'テキストを貼り付け',value:'paste'},{label:'ファイルを選ぶ',value:'file',primary:true}]});
+  if(r.btn==='file'){$('#fileIn').value='';$('#fileIn').click();}
+  else if(r.btn==='paste'){
+    const t=await dialog({title:'テキストを貼り付け',textarea:{value:'',placeholder:'ここにJSONを貼り付けてね'},buttons:[{label:'やめる',value:null},{label:'読み込む',value:'ok',primary:true}]});
+    if(t.btn)importText(t.value);
+  }
+};
+$('#fileIn').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>importText(String(rd.result));rd.onerror=()=>toast('ファイルが読めなかったよ');rd.readAsText(f);
+});
+async function importText(t){
+  let d;try{d=JSON.parse(t);}catch(_){toast('JSONの形が正しくないみたい');return;}
+  const arr=Array.isArray(d)?d:(d&&Array.isArray(d.poses)?d.poses:null);
+  if(!arr){toast('ポーズのデータが見つからなかったよ');return;}
+  const items=arr.filter(x=>x&&typeof x==='object'&&x.pose).map(x=>({
+    id:(typeof x.id==='string'&&x.id)?x.id.slice(0,40):uid(),
+    name:String(x.name||'名前なし').slice(0,60),
+    pose:normalizePose(x.pose),cam:normCam(x.cam),thumb:validThumb(x.thumb),
+    createdAt:Number(x.createdAt)||Date.now(),updatedAt:Number(x.updatedAt)||Date.now()
+  }));
+  if(!items.length){toast('読み込めるポーズがなかったよ');return;}
+  const same=items.filter(i=>lib.poses.some(p=>p.id===i.id)).length;
+  if(!await confirmDlg(`${items.length}件読み込むよ。${same?`（そのうち${same}件は上書き）`:''}`,'読み込む'))return;
+  items.forEach(i=>{const k=lib.poses.findIndex(p=>p.id===i.id);if(k>=0)lib.poses[k]=i;else lib.poses.push(i);});
+  lib.poses.sort((a,b)=>b.updatedAt-a.updatedAt);
+  if(saveLib()){renderLib();updateCurName();toast(`${items.length}件読み込んだよ`);}
+}
+
+async function shareOrDownload(file,altLabel){
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  try{
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(`保存したよ（保存されない時は「${altLabel}」を使ってね）`);
+  }catch(_){toast(`保存できなかったよ…「${altLabel}」を使ってね`);}
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('コピーしたよ');}
+  catch(_){await dialog({title:'コピーしてね',msg:'自動でコピーできなかったから、下の文字を全部選んでコピーしてね',textarea:{value:t,readonly:true},buttons:[{label:'閉じる',value:'ok',primary:true}]});}
+}
+
+// プリセット
+const PTABS=[['full','全身'],['arms','腕'],['legs','脚'],['torso','体'],['head','頭'],['hands','手の形']];
+const PDESC={full:'全部の関節が置き換わるよ',arms:'腕だけ置き換わるよ。ほかはそのままだから組み合わせてね',legs:'脚だけ置き換わるよ。ほかはそのままだから組み合わせてね',torso:'腰と胸だけ変わるよ（浮かせる・下ろすは高さだけ）',head:'首と頭だけ変わるよ',hands:'手の形だけ変わるよ'};
+let ptab='full';
+function renderPresets(){
+  $('#presetTabs').innerHTML=PTABS.map(([k,l])=>`<button class="chip ${k===ptab?'on':''}" data-pt="${k}">${l}</button>`).join('');
+  $('#presetDesc').textContent=PDESC[ptab]+'（↩︎で戻せるよ）';
+  let h='';
+  if(ptab==='full'){
+    let cat='';
+    FULL.forEach((p,i)=>{
+      if(p.cat!==cat){if(cat)h+='</div>';cat=p.cat;h+=`<div class="pcat">${cat}</div><div class="grid3">`;}
+      h+=`<button class="pbtn" data-f="${i}">${p.name}</button>`;
+    });
+    h+='</div>';
+  }else if(ptab==='hands'){
+    [['B','両手'],['R','右手'],['L','左手']].forEach(([s,l])=>{
+      h+=`<div class="handrow"><span class="hl">${l}</span><div class="chips">`+Object.entries(HANDS).map(([k,v])=>`<button class="chip ${s==='R'?'r':s==='L'?'l':''}" data-hs="${s}" data-hk="${k}">${v.label}</button>`).join('')+`</div></div>`;
+    });
+  }else{
+    h='<div class="grid3">'+PARTS[ptab].map((p,i)=>`<button class="pbtn" data-pp="${i}">${p.name}</button>`).join('')+'</div>';
+  }
+  $('#presetBody').innerHTML=h;
+}
+$('#btnPreset').onclick=()=>{renderPresets();openSheet('#presetLayer');};
+$('#presetTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;ptab=b.dataset.pt;renderPresets();$('#presetBody').scrollIntoView({block:'nearest'});});
+$('#presetBody').addEventListener('click',e=>{
+  let name='';
+  const f=e.target.closest('[data-f]'),pp=e.target.closest('[data-pp]'),hs=e.target.closest('[data-hs]');
+  if(f){const p=FULL[+f.dataset.f];pose=makePose(p);name=p.name;}
+  else if(pp){const p=PARTS[ptab][+pp.dataset.pp];applyPart(p);name=p.name;}
+  else if(hs){const s=hs.dataset.hs,k=hs.dataset.hk;if(s==='B'){pose.hands.L=k;pose.hands.R=k;}else pose.hands[s]=k;name=({B:'両手',R:'右手',L:'左手'})[s]+'：'+HANDS[k].label;}
+  else return;
+  applyPose();renderControls();commit();toast(`「${name}」にしたよ`);
+});
+if(location.hash==='#debug')window.__pm={FULL,PARTS,makePose,applyPart,set:p=>{pose=p;applyPose();},get pose(){return pose;},shot:(w,h)=>renderImage(w,h,{fit:true,color:true}),cam:c=>{cam={...cam,...c};updateCamera();},proj:(k,lx,ly,lz)=>{root.updateMatrixWorld(true);const v=pivots[k].localToWorld(new THREE.Vector3(lx||0,ly||0,lz||0)).project(camera);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}};
+
+// メニュー
+$('#btnMenu').onclick=()=>openSheet('#menuLayer');
+$('#menuLayer').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;
+  closeSheets();
+  if(b.dataset.m==='flip'){
+    const n=emptyPose();
+    JORDER.forEach(k=>{const d=JDEF[k],v=pose.j[k];if(d.side)n.j[d.base+(d.side==='L'?'R':'L')]={...v};else n.j[k]={...v,y:-v.y,z:-v.z};});
+    n.hands={L:pose.hands.R,R:pose.hands.L};
+    pose=n;applyPose();renderControls();commit();toast('左右反転したよ');
+  }else if(b.dataset.m==='new'){
+    if(!await confirmDlg('立ちポーズに戻して、新しいポーズとして作り始めるよ。いい？\n（保存したポーズは消えないよ）','最初から作る'))return;
+    pose=makePose(PRESETS[0]);currentId=null;cam={...CAM_DEFAULT};
+    applyPose();updateCamera();renderControls();commit();updateCurName();toast('新しいポーズを作ろうね');
+  }else if(b.dataset.m==='help'){
+    dialog({title:'使い方',msg:
+`★ 人形を指でドラッグすると、その部分が動くよ
+　・上腕やひじ→肩が回る　・前腕や手→手が指についてくる
+　・太ももやひざ→股関節が回る　・すねや足→足が指についてくる
+　・頭→首が向く　・胸やおなか→腰が曲がる
+　・背景をドラッグするとカメラが回るよ
+★ 右上の「✋」でドラッグの方法を切り替えられるよ
+　✋ 引っ張る → 🔄 回す（横に動かすと左右、縦に動かすと前後だけ回る） → 🎥 OFF（カメラだけ）
+★ 右上の「⇆」で左右同時モード。片方を動かすと反対側も鏡みたいに動くよ
+★ 関節を選ぶと「ワンタッチ調整」ボタンが出るよ。「ひざを閉じる」などは体の向きに合わせて動くから、座っている時でもちゃんと閉じるよ
+　・奥や手前に動かしたい時は、カメラを横に回してから引っ張ってね
+① 細かく直したい時は、部分をタップするか下の関節ボタンを選んでね
+② スライダーで角度を調整。−／＋は長押しで連続で動くよ
+③ 手首を選ぶと「手の形」も変えられるよ
+④ 1本指で回転、2本指で拡大・移動。下のボタンで正面・横などに切り替え（「全身」で人形全体が映るよ）
+⑤ 🖼️画像で書き出して、画像生成アプリに添付してね
+
+・人形はいつも床に立つ（一番低いところが床につく）ように自動で調整されるよ
+・寝転ぶ時は「全体」の「前後に倒す」を使ってね
+・データはこの端末のブラウザに保存されるよ。時々JSONに書き出しておくと安心だよ`,
+      buttons:[{label:'わかった',value:'ok',primary:true}]});
+  }
+});
+
+// 画像書き出し
+const EXP={aspect:'1:1',bg:'white',shadow:'on',fit:'on',color:'mono'};
+const EXP_OPTS={aspect:[['1:1','正方形'],['3:4','縦長 3:4'],['9:16','縦長 9:16'],['4:3','横長 4:3']],bg:[['white','白'],['clear','透明']],shadow:[['on','あり'],['off','なし']],fit:[['on','合わせる'],['off','今の画面のまま']],color:[['mono','単色'],['color','色分けのまま']]};
+function renderExpOpts(){
+  document.querySelectorAll('#expLayer [data-opt]').forEach(el=>{
+    const k=el.dataset.opt;
+    el.innerHTML=EXP_OPTS[k].map(([v,l])=>`<button class="chip ${EXP[k]===v?'on':''}" data-v="${v}">${l}</button>`).join('');
+  });
+}
+$('#expLayer').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;
+  EXP[b.closest('[data-opt]').dataset.opt]=b.dataset.v;renderExpOpts();
+});
+$('#btnImg').onclick=()=>{renderExpOpts();openSheet('#expLayer');};
+let lastImg=null;
+$('#btnMakeImg').onclick=()=>{
+  const [aw,ah]=EXP.aspect.split(':').map(Number);
+  const L=1024,w=aw>=ah?L:Math.round(L*aw/ah),h=ah>=aw?L:Math.round(L*ah/aw);
+  lastImg=renderImage(w,h,{transparent:EXP.bg==='clear',shadow:EXP.shadow==='on',fit:EXP.fit==='on',color:EXP.color==='color'});
+  $('#outImg').src=lastImg;closeSheets();$('#imgLayer').classList.remove('hidden');
+};
+$('#btnCloseImg').onclick=()=>$('#imgLayer').classList.add('hidden');
+$('#btnShareImg').onclick=async()=>{
+  if(!lastImg)return;
+  try{const blob=await (await fetch(lastImg)).blob();shareOrDownload(new File([blob],`pose_${ymd()}.png`,{type:'image/png'}),'画像を長押し');}
+  catch(_){toast('うまくいかなかったよ…画像を長押しして保存してね');}
+};
+
+/* ================= ダイアログ・通知 ================= */
+function dialog(o){
+  return new Promise(res=>{
+    const L=$('#dlgLayer'),inp=$('#dlgInput'),ta=$('#dlgText'),msg=$('#dlgMsg');
+    $('#dlgTitle').textContent=o.title||'';
+    msg.textContent=o.msg||'';msg.classList.toggle('hidden',!o.msg);
+    inp.classList.toggle('hidden',!o.input);
+    if(o.input){inp.value=o.input.value||'';inp.placeholder=o.input.placeholder||'';}
+    ta.classList.toggle('hidden',!o.textarea);
+    if(o.textarea){ta.value=o.textarea.value||'';ta.placeholder=o.textarea.placeholder||'';ta.readOnly=!!o.textarea.readonly;}
+    const c=$('#dlgBtns');c.innerHTML='';c.classList.toggle('vert',o.buttons.length>3);
+    o.buttons.forEach(b=>{
+      const e=document.createElement('button');
+      e.className='dbtn'+(b.primary?' primary':'')+(b.danger?' danger':'');
+      e.textContent=b.label;
+      e.onclick=()=>{L.classList.add('hidden');res({btn:b.value,value:o.input?inp.value:(o.textarea?ta.value:'')});};
+      c.appendChild(e);
+    });
+    L.classList.remove('hidden');
+    if(o.input)setTimeout(()=>inp.focus(),60);
+    if(o.textarea&&o.textarea.readonly)setTimeout(()=>{ta.focus();ta.select();},60);
+  });
+}
+function confirmDlg(msg,ok,danger){
+  return dialog({title:'確認',msg,buttons:[{label:'やめる',value:false},{label:ok||'OK',value:true,primary:!danger,danger:!!danger}]}).then(r=>!!r.btn);
+}
+let toastT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* ================= ライブラリ ================= */
+const LS_TAGS='poseMaker_v1_tags';
+const DEFAULT_TAGS=[
+  {name:'本',tags:['ポーズふたり','ポーズ集1','ポーズ男の子']},
+  {name:'種類',tags:['日常','アクション','恋人','決めポーズ','基本','バリエーション','ユニーク','顔と服','おまけ','手のポーズ','バトル','いろいろ']},
+  {name:'人数',tags:['1人','2人','3人以上']},
+  {name:'内容',tags:['ポーズ','手','表情','体型','動物','服']},
+  {name:'動き',tags:['立ち','座り','寝る','歩く・走る','ジャンプ','ハグ','手をつなぐ']},
+  {name:'小物',tags:['椅子','ソファ','乗り物','机']},
+  {name:'体型',tags:['ちび','普通']},
+  {name:'向き',tags:['正面','横','後ろ','あおり','俯瞰']},
+  {name:'自作',tags:['人形','描いてもらった絵']}
+];
+const IMPORT_PRESETS=[
+  {book:'ポーズふたり',extra:['2人'],folders:[['01_everyday','日常'],['02_action','アクション'],['03_love','恋人'],['04_kime_pose','決めポーズ']]},
+  {book:'ポーズ集1',extra:['ちび'],folders:[['01_basic','基本'],['02_variation','バリエーション'],['03_unique','ユニーク'],['04_face_and_fashion','顔と服'],['bonus','おまけ']]},
+  {book:'ポーズ男の子',extra:[],folders:[['01_hand','手のポーズ'],['02_everyday','日常'],['03_fight','バトル'],['04_variety','いろいろ'],['bonus','おまけ']]}
+];
+let TAGS=[];
+try{const t=JSON.parse(localStorage.getItem(LS_TAGS)||'null');if(Array.isArray(t))TAGS=t.filter(g=>g&&g.name&&Array.isArray(g.tags));}catch(_){}
+if(!TAGS.length)TAGS=clone(DEFAULT_TAGS);
+const saveTags=()=>{try{localStorage.setItem(LS_TAGS,JSON.stringify(TAGS));}catch(_){}};
+const allTagNames=()=>TAGS.flatMap(g=>g.tags);
+function ensureTag(name,group){
+  if(allTagNames().includes(name))return;
+  let g=TAGS.find(x=>x.name===group);if(!g){g={name:group,tags:[]};TAGS.push(g);}
+  g.tags.push(name);saveTags();
+}
+
+const LDB={
+  db:null,
+  open(){
+    if(this.db)return Promise.resolve(this.db);
+    return new Promise((res,rej)=>{
+      if(!window.indexedDB){rej(new Error('no idb'));return;}
+      const r=indexedDB.open('poseMakerLib',1);
+      r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});if(!d.objectStoreNames.contains('images'))d.createObjectStore('images',{keyPath:'id'});};
+      r.onsuccess=()=>{this.db=r.result;res(this.db);};
+      r.onerror=()=>rej(r.error);
+    });
+  },
+  run(stores,mode,fn){
+    return new Promise((res,rej)=>{
+      const t=this.db.transaction(stores,mode);fn(t);
+      t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));
+    });
+  },
+  getAll(store){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});},
+  get(store,id){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+};
+
+let LIB=[],libReady=false,libFilter=new Set(),libFav=false,libQ='',libList=[],libShown=0,selMode=false,selSet=new Set();
+const thumbURL=new Map();
+const tURL=it=>{let u=thumbURL.get(it.id);if(!u&&it.thumb){u=URL.createObjectURL(it.thumb);thumbURL.set(it.id,u);}return u||'';};
+const natCmp=(a,b)=>a.localeCompare(b,'ja',{numeric:true});
+
+async function initLib(){
+  if(libReady)return true;
+  try{await LDB.open();LIB=await LDB.getAll('items');libReady=true;return true;}
+  catch(e){toast('ライブラリを開けなかったよ…（このブラウザでは保存できないみたい）');return false;}
+}
+function setMode(m){
+  document.body.classList.toggle('libmode',m==='lib');
+  document.querySelectorAll('.modetabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  $('#libView').classList.toggle('hidden',m!=='lib');
+  if(m==='lib'){$('#curName').textContent='ポーズ集・自作の画像';initLib().then(ok=>{if(ok)renderLibGrid();});}
+  else{exitSel();updateCurName();resize();}
+}
+document.querySelector('.modetabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
+
+function filtered(){
+  const q=libQ.trim().toLowerCase(),ft=[...libFilter];
+  return LIB.filter(it=>{
+    if(libFav&&!it.fav)return false;
+    for(const t of ft)if(!it.tags.includes(t))return false;
+    if(q&&!(it.name.toLowerCase().includes(q)||(it.memo||'').toLowerCase().includes(q)||it.tags.some(t=>t.toLowerCase().includes(q))))return false;
+    return true;
+  }).sort((a,b)=>(a.order||0)-(b.order||0)||natCmp(a.src,b.src));
+}
+function renderLibBar(){
+  $('#lbFav').classList.toggle('act',libFav);$('#lbFav').textContent=libFav?'★ お気に入り':'☆ お気に入り';
+  $('#lbFilter').classList.toggle('act',libFilter.size>0);
+  $('#lbActive').innerHTML=[...libFilter].map(t=>`<button class="chip on" data-rm="${esc(t)}">${esc(t)} ✕</button>`).join('');
+  $('#lbCount').textContent=LIB.length?`${libList.length}枚（全${LIB.length}枚）`:'';
+}
+function renderLibGrid(){
+  libList=filtered();libShown=0;
+  $('#lgrid').innerHTML='';
+  $('#lgrid').classList.toggle('selmode',selMode);
+  renderLibBar();
+  if(!libList.length){
+    $('#lgrid').innerHTML=`<div class="lempty">${LIB.length?'見つからなかったよ。タグや検索を変えてみてね':'まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集の画像を入れてね'}</div>`;
+    return;
+  }
+  moreGrid();
+}
+function moreGrid(){
+  if(libShown>=libList.length)return;
+  const part=libList.slice(libShown,libShown+90);libShown+=part.length;
+  $('#lgrid').insertAdjacentHTML('beforeend',part.map(it=>`<div class="li ${selSet.has(it.id)?'sel':''}" data-id="${esc(it.id)}"><img src="${tURL(it)}" alt="" loading="lazy"><span class="nm">${esc(it.name)}</span>${it.fav?'<span class="st">★</span>':''}<span class="ck"></span></div>`).join(''));
+}
+if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&document.body.classList.contains('libmode'))moreGrid();},{root:$('#libView'),rootMargin:'400px'}).observe($('#lsentinel'));
+else $('#libView').addEventListener('scroll',()=>{const v=$('#libView');if(v.scrollTop+v.clientHeight>v.scrollHeight-400)moreGrid();});
+
+let qT=null;
+$('#lq').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{libQ=e.target.value;renderLibGrid();},250);});
+$('#lbFav').onclick=()=>{libFav=!libFav;renderLibGrid();};
+$('#lbActive').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){libFilter.delete(b.dataset.rm);renderLibGrid();}});
+$('#lbFilter').onclick=async()=>{
+  const r=await tagPicker({title:'タグで絞り込む',desc:'選んだタグが全部付いている画像だけ表示するよ',selected:libFilter,counts:true,ok:'絞り込む'});
+  if(r){libFilter=r;renderLibGrid();$('#libView').scrollTop=0;}
+};
+$('#lgrid').addEventListener('click',e=>{
+  const c=e.target.closest('.li');if(!c)return;
+  const id=c.dataset.id;
+  if(selMode){if(selSet.has(id))selSet.delete(id);else selSet.add(id);c.classList.toggle('sel');updSel();return;}
+  openDetail(libList.findIndex(x=>x.id===id));
+});
+
+/* ---- 選択モード ---- */
+function updSel(){$('#lselCount').textContent=`${selSet.size}枚選択中`;}
+function exitSel(){selMode=false;selSet.clear();$('#lselbar').classList.add('hidden');$('#lbImport').classList.remove('hidden');$('#lbSelect').classList.remove('act');$('#lgrid').classList.remove('selmode');document.querySelectorAll('.li.sel').forEach(x=>x.classList.remove('sel'));}
+$('#lbSelect').onclick=()=>{
+  if(selMode){exitSel();return;}
+  selMode=true;$('#lselbar').classList.remove('hidden');$('#lbImport').classList.add('hidden');$('#lbSelect').classList.add('act');$('#lgrid').classList.add('selmode');updSel();
+  toast('画像をタップして選んでね');
+};
+$('#lsCancel').onclick=exitSel;
+$('#lsAll').onclick=()=>{libList.forEach(it=>selSet.add(it.id));document.querySelectorAll('.li').forEach(x=>x.classList.add('sel'));updSel();};
+const selItems=()=>LIB.filter(it=>selSet.has(it.id));
+async function putItems(items){await LDB.run(['items'],'readwrite',t=>{const s=t.objectStore('items');items.forEach(it=>s.put(it));});}
+$('#lsTagAdd').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  const r=await tagPicker({title:`${selSet.size}枚にタグを追加`,selected:new Set(),ok:'追加する'});
+  if(!r||!r.size)return;
+  const its=selItems();its.forEach(it=>{r.forEach(t=>{if(!it.tags.includes(t))it.tags.push(t);});});
+  try{await putItems(its);toast(`${its.length}枚にタグを付けたよ`);}catch(_){toast('保存できなかったよ');}
+  exitSel();renderLibGrid();
+};
+$('#lsTagDel').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  const its=selItems();const has=new Set(its.flatMap(i=>i.tags));
+  const r=await tagPicker({title:`${selSet.size}枚からタグを外す`,selected:new Set(),only:has,ok:'外す'});
+  if(!r||!r.size)return;
+  its.forEach(it=>{it.tags=it.tags.filter(t=>!r.has(t));});
+  try{await putItems(its);toast('タグを外したよ');}catch(_){toast('保存できなかったよ');}
+  exitSel();renderLibGrid();
+};
+$('#lsFav').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  const its=selItems();const on=!its.every(i=>i.fav);its.forEach(i=>i.fav=on);
+  try{await putItems(its);toast(on?'お気に入りにしたよ':'お気に入りを外したよ');}catch(_){toast('保存できなかったよ');}
+  exitSel();renderLibGrid();
+};
+$('#lsDel').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  if(!await confirmDlg(`${selSet.size}枚をライブラリから削除するよ。元に戻せないけどいい？\n（スマホの元の画像は消えないよ）`,'削除する',true))return;
+  await deleteItems([...selSet]);exitSel();renderLibGrid();
+};
+async function deleteItems(ids){
+  try{
+    await LDB.run(['items','images'],'readwrite',t=>{ids.forEach(id=>{t.objectStore('items').delete(id);t.objectStore('images').delete(id);});});
+    const s=new Set(ids);LIB=LIB.filter(i=>!s.has(i.id));
+    ids.forEach(id=>{const u=thumbURL.get(id);if(u){URL.revokeObjectURL(u);thumbURL.delete(id);}});
+    toast(`${ids.length}枚削除したよ`);
+  }catch(_){toast('削除できなかったよ');}
+}
+
+/* ---- タグ選択シート ---- */
+let tagState=null;
+function tagPicker(o){
+  return new Promise(res=>{
+    tagState={...o,sel:new Set(o.selected||[]),res};
+    $('#tagTitle').textContent=o.title;$('#tagDesc').textContent=o.desc||'タップで選んでね。「＋」で新しいタグも作れるよ';
+    $('#tagOk').textContent=o.ok||'決定';
+    renderTagBody();$('#tagLayer').classList.remove('hidden');
+  });
+}
+function tagCounts(){const m=new Map();LIB.forEach(i=>i.tags.forEach(t=>m.set(t,(m.get(t)||0)+1)));return m;}
+function renderTagBody(){
+  const st=tagState,cnt=st.counts?tagCounts():null;
+  $('#tagBody').innerHTML=TAGS.map((g,gi)=>{
+    const tags=st.only?g.tags.filter(t=>st.only.has(t)):g.tags;
+    if(st.only&&!tags.length)return '';
+    return `<div class="tgrp"><div class="tg"><span>${esc(g.name)}</span></div><div class="chips wrap">`+
+      tags.map(t=>`<button class="chip ${st.sel.has(t)?'on':''}" data-t="${esc(t)}">${esc(t)}${cnt?`<span class="cn">${cnt.get(t)||0}</span>`:''}</button>`).join('')+
+      (st.only?'':`<button class="chip add" data-addto="${gi}">＋</button>`)+`</div></div>`;
+  }).join('')||'<div class="empty">外せるタグがないよ</div>';
+}
+$('#tagBody').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-t]');
+  if(b){const t=b.dataset.t;if(tagState.sel.has(t))tagState.sel.delete(t);else tagState.sel.add(t);b.classList.toggle('on');return;}
+  const a=e.target.closest('[data-addto]');
+  if(a){
+    const g=TAGS[+a.dataset.addto];
+    const r=await dialog({title:`「${g.name}」にタグを追加`,input:{value:'',placeholder:'例：ハグ'},buttons:[{label:'やめる',value:null},{label:'追加',value:'ok',primary:true}]});
+    const n=(r.value||'').trim().slice(0,20);
+    if(!r.btn||!n)return;
+    if(allTagNames().includes(n)){toast('同じ名前のタグがもうあるよ');tagState.sel.add(n);renderTagBody();return;}
+    g.tags.push(n);saveTags();tagState.sel.add(n);renderTagBody();
+  }
+});
+function closeTag(v){$('#tagLayer').classList.add('hidden');const r=tagState&&tagState.res;tagState=null;if(r)r(v);}
+$('#tagCancel').onclick=()=>closeTag(null);
+$('#tagLayer').addEventListener('click',e=>{if(e.target.id==='tagLayer')closeTag(null);});
+$('#tagOk').onclick=()=>closeTag(new Set(tagState.sel));
+$('#tagClear').onclick=()=>{tagState.sel.clear();renderTagBody();};
+
+/* ---- 取り込み ---- */
+let impTags=null,impPrefix='',impCancel=false;
+$('#lbImport').onclick=()=>{
+  $('#impList').innerHTML=IMPORT_PRESETS.map((b,bi)=>`<div class="imgrp">📘 ${esc(b.book)}</div><div class="grid3">`+
+    b.folders.map((f,fi)=>`<button class="pbtn" data-ib="${bi}" data-if="${fi}">${esc(f[0])}<br><span style="font-size:11px;color:var(--sub)">${esc(f[1])}</span></button>`).join('')+`</div>`).join('')+
+    `<div class="imgrp">そのほか</div><button class="bigbtn sub2" data-iother="1" style="margin-top:0">タグを選んで取り込む</button>`;
+  openSheet('#impLayer');
+};
+$('#impList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ib]');
+  if(b){
+    const P=IMPORT_PRESETS[+b.dataset.ib],F=P.folders[+b.dataset.if];
+    impTags=[P.book,F[1],...P.extra];impPrefix=P.book+'/'+F[0]+'/';
+    impTags.forEach(t=>ensureTag(t,t===P.book?'本':['2人'].includes(t)?'人数':['ちび'].includes(t)?'体型':'種類'));
+    if(F[1]==='手のポーズ'){impTags.push('手');}
+  }else if(e.target.closest('[data-iother]')){
+    closeSheets();
+    const r=await tagPicker({title:'取り込む画像に付けるタグ',selected:new Set(),ok:'次へ（画像を選ぶ）'});
+    if(!r)return;
+    impTags=[...r];impPrefix='other/';
+  }else return;
+  closeSheets();
+  const fi=$('#libFile');fi.value='';fi.click();
+});
+const libFile=document.createElement('input');libFile.type='file';libFile.id='libFile';libFile.multiple=true;libFile.accept='image/*';libFile.className='hidden';document.body.appendChild(libFile);
+libFile.addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length)importFiles(fs,impTags||[],impPrefix);});
+
+async function loadImg(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file);}catch(_){}}
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'));};im.src=u;});
+}
+function shrink(src,max,q,flip){
+  const w0=src.width,h0=src.height,sc=Math.min(1,max/Math.max(w0,h0));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*sc));c.height=Math.max(1,Math.round(h0*sc));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  if(flip){x.translate(c.width,0);x.scale(-1,1);}
+  x.drawImage(src,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(b=>r({blob:b,w:c.width,h:c.height}),'image/jpeg',q));
+}
+async function addImage(src,{name,tags,srcKey,memo}){
+  const full=await shrink(src,900,0.85),th=await shrink(src,240,0.72);
+  if(!full.blob||!th.blob)throw new Error('blob');
+  const id=uid();
+  const it={id,src:srcKey,name,tags:[...new Set(tags)],fav:false,memo:memo||'',w:full.w,h:full.h,thumb:th.blob,created:Date.now(),order:0};
+  await LDB.run(['items','images'],'readwrite',t=>{t.objectStore('items').put(it);t.objectStore('images').put({id,full:full.blob});});
+  LIB.push(it);return it;
+}
+async function importFiles(files,tags,prefix){
+  if(!await initLib())return;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
+  const have=new Set(LIB.map(i=>i.src));
+  files.sort((a,b)=>natCmp(a.name,b.name));
+  impCancel=false;let ok=0,skip=0,fail=0,quota=false;
+  $('#progTitle').textContent='取り込み中…';$('#progLayer').classList.remove('hidden');
+  for(let i=0;i<files.length;i++){
+    if(impCancel)break;
+    const f=files[i];
+    $('#progText').textContent=`${i+1} / ${files.length}（${f.name}）`;$('#progBar').style.width=((i+1)/files.length*100)+'%';
+    const key=prefix+f.name;
+    if(have.has(key)){skip++;continue;}
+    try{
+      const im=await loadImg(f);
+      await addImage(im,{name:f.name.replace(/\.[^.]+$/,''),tags,srcKey:key});
+      if(im.close)im.close();
+      have.add(key);ok++;
+    }catch(e){
+      if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''))){quota=true;break;}
+      fail++;
+    }
+  }
+  $('#progLayer').classList.add('hidden');
+  renderLibGrid();
+  let m=`${ok}枚取り込んだよ`;if(skip)m+=`（取り込み済み${skip}枚はとばしたよ）`;if(fail)m+=`\n読み込めなかった画像：${fail}枚`;
+  if(quota)m+='\n保存容量がいっぱいになったみたい…途中で止めたよ';
+  if(impCancel)m='途中で止めたよ。'+m;
+  dialog({title:'取り込み完了',msg:m,buttons:[{label:'OK',value:1,primary:true}]});
+}
+$('#progCancel').onclick=()=>{impCancel=true;$('#progTitle').textContent='止めています…';};
+
+/* ---- 詳細 ---- */
+let ldIdx=-1,ldURL=null;
+async function openDetail(i){
+  if(i<0||i>=libList.length)return;
+  ldIdx=i;const it=libList[i];
+  $('#ldLayer').classList.remove('hidden');
+  $('#ldPos').textContent=`${i+1} / ${libList.length}`;
+  $('#ldName').textContent=it.name;
+  $('#ldFav').textContent=it.fav?'★':'☆';
+  $('#ldTags').innerHTML=it.tags.length?it.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join(''):'<span style="font-size:12px;color:var(--sub)">タグなし</span>';
+  $('#ldMemo').value=it.memo||'';
+  $('#ldPrev').style.visibility=i>0?'visible':'hidden';$('#ldNext').style.visibility=i<libList.length-1?'visible':'hidden';
+  $('#ldImg').src=tURL(it);
+  try{
+    const rec=await LDB.get('images',it.id);
+    if(ldIdx!==i)return;
+    if(ldURL)URL.revokeObjectURL(ldURL);
+    ldURL=rec&&rec.full?URL.createObjectURL(rec.full):null;
+    if(ldURL)$('#ldImg').src=ldURL;
+  }catch(_){}
+}
+const curDetail=()=>libList[ldIdx];
+async function saveMemo(){const it=curDetail();if(!it)return;const v=$('#ldMemo').value.slice(0,500);if(v!==(it.memo||'')){it.memo=v;try{await putItems([it]);}catch(_){}}}
+function closeDetail(){saveMemo();$('#ldLayer').classList.add('hidden');renderLibGrid();}
+$('#ldClose').onclick=closeDetail;
+$('#ldMemo').addEventListener('blur',saveMemo);
+$('#ldPrev').onclick=()=>{saveMemo();openDetail(ldIdx-1);};
+$('#ldNext').onclick=()=>{saveMemo();openDetail(ldIdx+1);};
+$('#ldFav').onclick=async()=>{const it=curDetail();it.fav=!it.fav;$('#ldFav').textContent=it.fav?'★':'☆';try{await putItems([it]);}catch(_){}};
+$('#ldTagEdit').onclick=async()=>{
+  const it=curDetail();
+  const r=await tagPicker({title:'タグを編集',selected:new Set(it.tags),ok:'決定'});
+  if(!r)return;it.tags=[...r];try{await putItems([it]);}catch(_){}openDetail(ldIdx);
+};
+async function fullBlob(it,flip){
+  const rec=await LDB.get('images',it.id);if(!rec||!rec.full)throw new Error('none');
+  if(!flip)return rec.full;
+  const im=await loadImg(rec.full);const r=await shrink(im,2000,0.92,true);if(im.close)im.close();return r.blob;
+}
+$('#ldShare').onclick=async()=>{const it=curDetail();try{shareOrDownload(new File([await fullBlob(it)],`${it.name}.jpg`,{type:'image/jpeg'}),'画像を長押し');}catch(_){toast('画像が読めなかったよ');}};
+$('#ldFlip').onclick=async()=>{const it=curDetail();try{shareOrDownload(new File([await fullBlob(it,true)],`${it.name}_flip.jpg`,{type:'image/jpeg'}),'画像を長押し');}catch(_){toast('画像が読めなかったよ');}};
+$('#ldDel').onclick=async()=>{
+  const it=curDetail();
+  if(!await confirmDlg(`「${it.name}」をライブラリから削除するよ。いい？\n（スマホの元の画像は消えないよ）`,'削除する',true))return;
+  await deleteItems([it.id]);$('#ldLayer').classList.add('hidden');renderLibGrid();
+};
+// 横スワイプで前後
+(()=>{let sx=null,sy=0;const w=$('.ldimgwrap');
+  w.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  w.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){saveMemo();openDetail(ldIdx+(dx<0?1:-1));}},{passive:true});
+})();
+
+/* ---- 人形の画像をライブラリへ ---- */
+$('#btnImgToLib').onclick=async()=>{
+  if(!lastImg)return;
+  if(!await initLib())return;
+  const c=curItem();
+  const r=await dialog({title:'ライブラリに保存',msg:'名前をつけてね（タグ「人形」が付くよ）',input:{value:c?c.name:`ポーズ ${fmt(Date.now())}`},buttons:[{label:'やめる',value:null},{label:'保存',value:'ok',primary:true}]});
+  if(!r.btn)return;
+  try{
+    ensureTag('人形','自作');
+    const im=await loadImg(await (await fetch(lastImg)).blob());
+    await addImage(im,{name:(r.value||'').trim().slice(0,60)||'人形のポーズ',tags:['人形'],srcKey:'doll/'+uid()});
+    if(im.close)im.close();
+    toast('ライブラリに保存したよ');
+  }catch(e){toast('保存できなかったよ…');}
+};
+
+/* ---- その他メニュー ---- */
+$('#lbMore').onclick=async()=>{
+  const r=await dialog({title:'ライブラリのメニュー',buttons:[
+    {label:'🏷 タグの管理',value:'tags'},{label:'⬆️ タグのバックアップを書き出す',value:'exp'},{label:'⬇️ タグのバックアップを読み込む',value:'imp'},
+    {label:'💾 保存容量を見る',value:'quota'},{label:'閉じる',value:null,primary:true}]});
+  if(r.btn==='tags')openTagManager();
+  else if(r.btn==='exp')exportTagBackup();
+  else if(r.btn==='imp'){tagBkIn.value='';tagBkIn.click();}
+  else if(r.btn==='quota'){
+    let m=`画像：${LIB.length}枚`;
+    try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();m+=`\n使っている容量：約${Math.round((e.usage||0)/1048576)}MB`;if(e.quota)m+=`\n使える容量：約${Math.round(e.quota/1048576)}MB`;}}catch(_){}
+    dialog({title:'保存容量',msg:m,buttons:[{label:'OK',value:1,primary:true}]});
+  }
+};
+async function openTagManager(){
+  for(;;){
+    const cnt=tagCounts();
+    const btns=TAGS.map((g,i)=>({label:`${g.name}（${g.tags.length}個）`,value:'g'+i}));
+    btns.push({label:'＋ グループを追加',value:'add'},{label:'閉じる',value:null,primary:true});
+    const r=await dialog({title:'タグの管理',msg:'グループを選ぶと、中のタグの名前変更・削除ができるよ',buttons:btns});
+    if(!r.btn)return;
+    if(r.btn==='add'){
+      const a=await dialog({title:'グループを追加',input:{value:'',placeholder:'例：場面'},buttons:[{label:'やめる',value:null},{label:'追加',value:1,primary:true}]});
+      const n=(a.value||'').trim().slice(0,20);if(a.btn&&n&&!TAGS.some(g=>g.name===n)){TAGS.push({name:n,tags:[]});saveTags();}
+      continue;
+    }
+    const g=TAGS[+r.btn.slice(1)];
+    for(;;){
+      const tb=g.tags.map(t=>({label:`${t}（${cnt.get(t)||0}）`,value:'t:'+t}));
+      tb.push({label:'＋ タグを追加',value:'add'},{label:'グループ名を変える',value:'ren'},{label:'グループを削除',value:'del',danger:true},{label:'戻る',value:null,primary:true});
+      const q=await dialog({title:`グループ「${g.name}」`,msg:'タグを選ぶと名前変更・削除ができるよ',buttons:tb});
+      if(!q.btn)break;
+      if(q.btn==='add'){
+        const a=await dialog({title:'タグを追加',input:{value:''},buttons:[{label:'やめる',value:null},{label:'追加',value:1,primary:true}]});
+        const n=(a.value||'').trim().slice(0,20);
+        if(a.btn&&n){if(allTagNames().includes(n))toast('同じ名前のタグがもうあるよ');else{g.tags.push(n);saveTags();}}
+      }else if(q.btn==='ren'){
+        const a=await dialog({title:'グループ名を変える',input:{value:g.name},buttons:[{label:'やめる',value:null},{label:'変更',value:1,primary:true}]});
+        const n=(a.value||'').trim().slice(0,20);if(a.btn&&n&&!TAGS.some(x=>x!==g&&x.name===n)){g.name=n;saveTags();}
+      }else if(q.btn==='del'){
+        if(await confirmDlg(`グループ「${g.name}」と中のタグ${g.tags.length}個を削除するよ。画像からもそのタグが外れるけどいい？`,'削除する',true)){
+          await removeTags(g.tags);TAGS=TAGS.filter(x=>x!==g);saveTags();break;
+        }
+      }else{
+        const t=q.btn.slice(2);
+        const a=await dialog({title:`タグ「${t}」`,msg:`${cnt.get(t)||0}枚に付いているよ`,input:{value:t},buttons:[{label:'戻る',value:null},{label:'削除',value:'del',danger:true},{label:'名前を変える',value:'ren',primary:true}]});
+        if(a.btn==='ren'){
+          const n=(a.value||'').trim().slice(0,20);
+          if(!n||n===t)continue;
+          if(allTagNames().includes(n)){toast('同じ名前のタグがもうあるよ');continue;}
+          g.tags[g.tags.indexOf(t)]=n;saveTags();
+          const its=LIB.filter(i=>i.tags.includes(t));its.forEach(i=>{i.tags=i.tags.map(x=>x===t?n:x);});
+          if(libFilter.has(t)){libFilter.delete(t);libFilter.add(n);}
+          try{await putItems(its);}catch(_){}
+          toast(`「${n}」に変えたよ（${its.length}枚）`);
+        }else if(a.btn==='del'){
+          if(await confirmDlg(`タグ「${t}」を削除するよ。${cnt.get(t)||0}枚から外れるけどいい？`,'削除する',true)){
+            await removeTags([t]);g.tags=g.tags.filter(x=>x!==t);saveTags();
+          }
+        }
+      }
+    }
+    renderLibGrid();
+  }
+}
+async function removeTags(list){
+  const s=new Set(list);const its=LIB.filter(i=>i.tags.some(t=>s.has(t)));
+  its.forEach(i=>{i.tags=i.tags.filter(t=>!s.has(t));});list.forEach(t=>libFilter.delete(t));
+  try{await putItems(its);}catch(_){}
+}
+function exportTagBackup(){
+  const txt=JSON.stringify({app:'poseMakerLib',version:1,exportedAt:new Date().toISOString(),tagGroups:TAGS,
+    items:LIB.filter(i=>!i.src.startsWith('doll/')).map(i=>({src:i.src,name:i.name,tags:i.tags,fav:!!i.fav,memo:i.memo||''}))});
+  shareOrDownload(new File([txt],`pose_library_tags_${ymd()}.json`,{type:'application/json'}),'もう一度試す');
+}
+const tagBkIn=document.createElement('input');tagBkIn.type='file';tagBkIn.accept='.json,application/json,text/plain';tagBkIn.className='hidden';document.body.appendChild(tagBkIn);
+tagBkIn.addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    let d;try{d=JSON.parse(String(rd.result));}catch(_){toast('JSONの形が正しくないみたい');return;}
+    if(!d||d.app!=='poseMakerLib'||!Array.isArray(d.items)){toast('ライブラリのバックアップじゃないみたい');return;}
+    if(!await initLib())return;
+    if(Array.isArray(d.tagGroups))d.tagGroups.forEach(g=>{if(!g||typeof g.name!=='string'||!Array.isArray(g.tags))return;g.tags.forEach(t=>{if(typeof t==='string')ensureTag(t.slice(0,20),g.name.slice(0,20));});});
+    const bySrc=new Map(LIB.map(i=>[i.src,i]));const upd=[];let miss=0;
+    d.items.forEach(x=>{
+      if(!x||typeof x.src!=='string')return;
+      const it=bySrc.get(x.src);if(!it){miss++;return;}
+      it.tags=Array.isArray(x.tags)?[...new Set(x.tags.filter(t=>typeof t==='string').map(t=>t.slice(0,20)))]:it.tags;
+      it.fav=!!x.fav;it.memo=typeof x.memo==='string'?x.memo.slice(0,500):'';upd.push(it);
+      it.tags.forEach(t=>ensureTag(t,'その他'));
+    });
+    try{await putItems(upd);}catch(_){toast('保存できなかったよ');return;}
+    renderLibGrid();
+    dialog({title:'読み込み完了',msg:`${upd.length}枚のタグとメモを戻したよ`+(miss?`\nまだ取り込んでいない画像が${miss}枚分あったよ。画像を取り込んでからもう一度読み込んでね`:''),buttons:[{label:'OK',value:1,primary:true}]});
+  };
+  rd.readAsText(f);
+});
+
+/* ================= 起動 ================= */
+try{const d=JSON.parse(localStorage.getItem(LS_LIB)||'null');if(d&&Array.isArray(d.poses))lib.poses=d.poses.filter(p=>p&&p.id);}catch(_){}
+try{
+  const c=JSON.parse(localStorage.getItem(LS_CUR)||'null');
+  if(c){
+    if(c.pose)pose=normalizePose(c.pose);
+    const cc=normCam(c.cam);if(cc)cam=cc;
+    if(c.sel&&JDEF[c.sel])sel=c.sel;
+    if(DMODES[c.dragMode])dragMode=c.dragMode;
+    mirrorOn=!!c.mirrorOn;
+    if(c.currentId&&lib.poses.some(p=>p.id===c.currentId))currentId=c.currentId;
+  }
+}catch(_){}
+hist=[JSON.stringify(pose)];hIdx=0;updUndo();
+resize();applyPose();updateCamera();renderChips(false);renderControls();highlight(sel);updateCurName();
+setTimeout(hideHint,6000);
+})();
+</script>
+</body>
+</html>
