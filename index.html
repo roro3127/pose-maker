@@ -171,6 +171,32 @@ body:not(.libmode) .fab{display:none}
 .tagfoot{display:flex;gap:8px;position:sticky;bottom:-22px;background:#fff;padding:8px 0 4px}
 .tagfoot .bigbtn{margin-top:0}
 
+.lcrumb{display:flex;align-items:center;gap:6px;margin-top:6px}
+.lcrumb span{flex:1;font-weight:bold;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lgrid.home{grid-template-columns:repeat(2,1fr);gap:8px}
+.fsec{grid-column:1/-1;font-size:13px;font-weight:bold;color:var(--accentD);margin:10px 0 0}
+.fsec:first-child{margin-top:0}
+.fc{background:#fff;border:1px solid #f1dbe4;border-radius:14px;overflow:hidden;display:flex;align-items:center;gap:8px;padding:6px;text-align:left;font-family:inherit}
+.fc img,.fc .ph{width:54px;height:54px;flex:0 0 54px;border-radius:10px;object-fit:contain;background:#faf5f7}
+.fc .ph{display:flex;align-items:center;justify-content:center;font-size:24px}
+.fc .ft{min-width:0}
+.fc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc small{font-size:11px;color:var(--sub)}
+#tagLayer{z-index:90}
+#qtLayer{align-items:stretch;justify-content:center;z-index:75;background:rgba(40,20,30,.55)}
+.qtbox{background:#fff;width:100%;max-width:520px;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.qttop{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:bold;color:var(--accentD)}
+.qtbox .x{border:none;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:16px}
+.qtopts{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.qtimg{background:#fafafa;border-radius:12px;text-align:center;height:32dvh;display:flex;align-items:center;justify-content:center}
+#qtImg{max-width:100%;max-height:100%;display:block}
+.qtname{font-size:12px;color:var(--sub);margin:4px 0}
+#qtTags .tgrp{margin:6px 0}
+#qtTags .tg{font-size:12px;margin-bottom:4px}
+#qtTags .chip{padding:9px 13px;font-size:14px}
+.qtnav{display:flex;gap:8px;margin-top:auto;padding:8px 0 calc(4px + env(safe-area-inset-bottom));position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:#fff}
+.qtnav .bigbtn{margin-top:0}
+
 .hidden{display:none!important}
 #fatal{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.8;z-index:300}
 </style>
@@ -213,6 +239,7 @@ body:not(.libmode) .fab{display:none}
       <button class="minibtn" id="lbMore">⋯</button>
     </div>
     <div class="chips wrap" id="lbActive"></div>
+    <div class="lcrumb hidden" id="lcrumb"><button class="minibtn" id="lcBack">‹ フォルダ一覧</button><span id="lcTitle"></span><button class="minibtn act" id="lcTag">🏷 タグ付けモード</button></div>
     <div class="lcount" id="lbCount"></div>
   </div>
   <div id="lgrid"></div>
@@ -253,6 +280,16 @@ body:not(.libmode) .fab{display:none}
     <button class="bigbtn sub2 dangerT" id="ldDel">削除</button>
   </div>
   <p class="note">画像を長押ししても保存できるよ</p>
+</div></div>
+
+<!-- タグ付けモード -->
+<div class="layer hidden" id="qtLayer"><div class="qtbox">
+  <div class="qttop"><button class="x" id="qtClose">✕</button><span id="qtPos"></span><button class="minibtn" id="qtSet">⚙ 設定</button></div>
+  <div class="qtopts"><button class="minibtn" id="qtOnly"></button><button class="minibtn" id="qtAuto"></button></div>
+  <div class="qtimg"><img id="qtImg" alt=""></div>
+  <div class="qtname" id="qtName"></div>
+  <div id="qtTags"></div>
+  <div class="qtnav"><button class="bigbtn sub2" id="qtPrev">‹ 前へ</button><button class="bigbtn" id="qtNext">次へ ›</button></div>
 </div></div>
 
 <!-- タグ選択 -->
@@ -1406,6 +1443,20 @@ const LDB={
   get(store,id){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 };
 
+let libFolder=null;
+function folderDefs(){
+  const d=[
+    {sec:'まとめ',id:'all',label:'すべての画像',icon:'🗂',test:()=>true},
+    {sec:'まとめ',id:'fav',label:'お気に入り',icon:'★',test:it=>it.fav},
+    {sec:'まとめ',id:'doll',label:'人形で作ったポーズ',icon:'🧍',test:it=>it.src.startsWith('doll/')},
+    {sec:'まとめ',id:'other',label:'その他の取り込み',icon:'📎',test:it=>it.src.startsWith('other/')}
+  ];
+  IMPORT_PRESETS.forEach(P=>{
+    P.folders.forEach(F=>{const pre=P.book+'/'+F[0]+'/';d.push({sec:'📘 '+P.book,id:pre,label:F[1],sub:F[0],test:it=>it.src.startsWith(pre)});});
+    const pre=P.book+'/_/';d.push({sec:'📘 '+P.book,id:pre,label:'分類なし',test:it=>it.src.startsWith(pre)});
+  });
+  return d;
+}
 let LIB=[],libReady=false,libFilter=new Set(),libFav=false,libQ='',libList=[],libShown=0,selMode=false,selSet=new Set();
 const thumbURL=new Map();
 const tURL=it=>{let u=thumbURL.get(it.id);if(!u&&it.thumb){u=URL.createObjectURL(it.thumb);thumbURL.set(it.id,u);}return u||'';};
@@ -1427,7 +1478,9 @@ document.querySelector('.modetabs').addEventListener('click',e=>{const b=e.targe
 
 function filtered(){
   const q=libQ.trim().toLowerCase(),ft=[...libFilter];
+  const ft0=libFolder&&libFolder.test;
   return LIB.filter(it=>{
+    if(ft0&&!ft0(it))return false;
     if(libFav&&!it.fav)return false;
     for(const t of ft)if(!it.tags.includes(t))return false;
     if(q&&!(it.name.toLowerCase().includes(q)||(it.memo||'').toLowerCase().includes(q)||it.tags.some(t=>t.toLowerCase().includes(q))))return false;
@@ -1440,10 +1493,31 @@ function renderLibBar(){
   $('#lbActive').innerHTML=[...libFilter].map(t=>`<button class="chip on" data-rm="${esc(t)}">${esc(t)} ✕</button>`).join('');
   $('#lbCount').textContent=LIB.length?`${libList.length}枚（全${LIB.length}枚）`:'';
 }
+function isHome(){return !libFolder&&!libQ.trim()&&!libFilter.size&&!libFav;}
+function renderHome(){
+  const g=$('#lgrid');g.classList.add('home');
+  $('#lcrumb').classList.add('hidden');
+  renderLibBar();$('#lbCount').textContent=LIB.length?`全${LIB.length}枚`:'';
+  if(!LIB.length){g.innerHTML='<div class="lempty">まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集の画像を入れてね</div>';return;}
+  const sorted=[...LIB].sort((a,b)=>natCmp(a.src,b.src));
+  let h='',sec='';
+  folderDefs().forEach((f,i)=>{
+    const its=sorted.filter(f.test);
+    if(!its.length&&f.id!=='all')return;
+    if(f.sec!==sec){sec=f.sec;h+=`<div class="fsec">${esc(sec)}</div>`;}
+    const th=f.icon&&f.id!=='all'?`<span class="ph">${f.icon}</span>`:`<img src="${tURL(its[0])}" alt="">`;
+    h+=`<button class="fc" data-fd="${i}">${th}<span class="ft"><b>${esc(f.label)}</b><small>${its.length}枚${f.sub?'・'+esc(f.sub):''}</small></span></button>`;
+  });
+  g.innerHTML=h;
+}
 function renderLibGrid(){
+  if(isHome()){libList=[];renderHome();return;}
+  $('#lgrid').classList.remove('home');
   libList=filtered();libShown=0;
   $('#lgrid').innerHTML='';
   $('#lgrid').classList.toggle('selmode',selMode);
+  $('#lcrumb').classList.remove('hidden');
+  $('#lcTitle').textContent=libFolder?libFolder.label:'検索結果（すべての画像）';
   renderLibBar();
   if(!libList.length){
     $('#lgrid').innerHTML=`<div class="lempty">${LIB.length?'見つからなかったよ。タグや検索を変えてみてね':'まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集の画像を入れてね'}</div>`;
@@ -1468,6 +1542,8 @@ $('#lbFilter').onclick=async()=>{
   if(r){libFilter=r;renderLibGrid();$('#libView').scrollTop=0;}
 };
 $('#lgrid').addEventListener('click',e=>{
+  const fc=e.target.closest('[data-fd]');
+  if(fc){libFolder=folderDefs()[+fc.dataset.fd];renderLibGrid();$('#libView').scrollTop=0;return;}
   const c=e.target.closest('.li');if(!c)return;
   const id=c.dataset.id;
   if(selMode){if(selSet.has(id))selSet.delete(id);else selSet.add(id);c.classList.toggle('sel');updSel();return;}
@@ -1479,10 +1555,12 @@ function updSel(){$('#lselCount').textContent=`${selSet.size}枚選択中`;}
 function exitSel(){selMode=false;selSet.clear();$('#lselbar').classList.add('hidden');$('#lbImport').classList.remove('hidden');$('#lbSelect').classList.remove('act');$('#lgrid').classList.remove('selmode');document.querySelectorAll('.li.sel').forEach(x=>x.classList.remove('sel'));}
 $('#lbSelect').onclick=()=>{
   if(selMode){exitSel();return;}
+  if(isHome()){libFolder=folderDefs()[0];renderLibGrid();}
   selMode=true;$('#lselbar').classList.remove('hidden');$('#lbImport').classList.add('hidden');$('#lbSelect').classList.add('act');$('#lgrid').classList.add('selmode');updSel();
   toast('画像をタップして選んでね');
 };
 $('#lsCancel').onclick=exitSel;
+$('#lcBack').onclick=()=>{libFolder=null;libQ='';$('#lq').value='';libFilter.clear();libFav=false;exitSel();renderLibGrid();$('#libView').scrollTop=0;};
 $('#lsAll').onclick=()=>{libList.forEach(it=>selSet.add(it.id));document.querySelectorAll('.li').forEach(x=>x.classList.add('sel'));updSel();};
 const selItems=()=>LIB.filter(it=>selSet.has(it.id));
 async function putItems(items){await LDB.run(['items'],'readwrite',t=>{const s=t.objectStore('items');items.forEach(it=>s.put(it));});}
@@ -1561,7 +1639,7 @@ function closeTag(v){$('#tagLayer').classList.add('hidden');const r=tagState&&ta
 $('#tagCancel').onclick=()=>closeTag(null);
 $('#tagLayer').addEventListener('click',e=>{if(e.target.id==='tagLayer')closeTag(null);});
 $('#tagOk').onclick=()=>closeTag(new Set(tagState.sel));
-$('#tagClear').onclick=()=>{tagState.sel.clear();renderTagBody();};
+$('#tagClear').onclick=()=>{if(tagState.clearHook){tagState.clearHook();return;}tagState.sel.clear();renderTagBody();};
 
 /* ---- 取り込み ---- */
 let impTags=null,impPrefix='',impCancel=false;
@@ -1877,6 +1955,92 @@ tagBkIn.addEventListener('change',e=>{
   rd.readAsText(f);
 });
 
+
+/* ---- タグ付けモード ---- */
+const LS_QT='poseMaker_v1_qt';
+let QT={groups:['人数','動き','向き','小物'],only:'',auto:false};
+try{const q=JSON.parse(localStorage.getItem(LS_QT)||'null');if(q&&Array.isArray(q.groups))QT={...QT,...q};}catch(_){}
+const saveQT=()=>{try{localStorage.setItem(LS_QT,JSON.stringify(QT));}catch(_){}};
+let qtList=[],qtBase=[],qtIdx=0,qtURL=null;
+function qtGroups(){return TAGS.filter(g=>QT.groups.includes(g.name));}
+function qtFilter(){
+  const g=TAGS.find(x=>x.name===QT.only);
+  qtList=g?qtBase.filter(it=>!it.tags.some(t=>g.tags.includes(t))):[...qtBase];
+}
+$('#lcTag').onclick=()=>{
+  if(!libList.length){toast('画像がないよ');return;}
+  qtBase=[...libList];qtFilter();
+  if(!qtList.length){toast(`「${QT.only}」が未設定の画像はもうないよ`);QT.only='';saveQT();qtFilter();}
+  qtIdx=0;$('#qtLayer').classList.remove('hidden');qtShow();
+};
+function qtOpts(){
+  $('#qtOnly').textContent=QT.only?`表示：${QT.only}が未設定だけ`:'表示：全部';$('#qtOnly').classList.toggle('act',!!QT.only);
+  $('#qtAuto').textContent=QT.auto?'押したら次へ：ON':'押したら次へ：OFF';$('#qtAuto').classList.toggle('act',QT.auto);
+}
+async function qtShow(){
+  qtOpts();
+  if(!qtList.length){$('#qtPos').textContent='0 / 0';$('#qtImg').removeAttribute('src');$('#qtName').textContent='';$('#qtTags').innerHTML='<div class="empty">表示する画像がないよ</div>';return;}
+  qtIdx=clamp(qtIdx,0,qtList.length-1);
+  const it=qtList[qtIdx],i=qtIdx;
+  $('#qtPos').textContent=`${i+1} / ${qtList.length}`;
+  $('#qtName').textContent=it.name+(it.tags.length?'　｜　'+it.tags.join('・'):'');
+  $('#qtPrev').disabled=i===0;$('#qtNext').textContent=i>=qtList.length-1?'おわり ✓':'次へ ›';
+  $('#qtTags').innerHTML=qtGroups().map(g=>`<div class="tgrp"><div class="tg"><span>${esc(g.name)}</span></div><div class="chips wrap">`+
+    g.tags.map(t=>`<button class="chip ${it.tags.includes(t)?'on':''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')+`</div></div>`).join('')||'<div class="empty">⚙ 設定で表示するグループを選んでね</div>';
+  $('#qtImg').src=tURL(it);
+  try{const rec=await LDB.get('images',it.id);if(qtIdx!==i||qtList[i]!==it)return;if(qtURL)URL.revokeObjectURL(qtURL);qtURL=rec&&rec.full?URL.createObjectURL(rec.full):null;if(qtURL)$('#qtImg').src=qtURL;}catch(_){}
+}
+function qtGo(d){
+  if(d>0&&qtIdx>=qtList.length-1){qtClose();toast('最後まで終わったよ、おつかれさま！');return;}
+  qtIdx+=d;qtShow();
+}
+function qtClose(){$('#qtLayer').classList.add('hidden');if(qtURL){URL.revokeObjectURL(qtURL);qtURL=null;}renderLibGrid();}
+$('#qtClose').onclick=qtClose;
+$('#qtPrev').onclick=()=>qtGo(-1);
+$('#qtNext').onclick=()=>qtGo(1);
+$('#qtTags').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-qt]');if(!b)return;
+  const it=qtList[qtIdx],t=b.dataset.qt;
+  if(it.tags.includes(t))it.tags=it.tags.filter(x=>x!==t);else it.tags.push(t);
+  b.classList.toggle('on');
+  $('#qtName').textContent=it.name+(it.tags.length?'　｜　'+it.tags.join('・'):'');
+  try{await putItems([it]);}catch(_){toast('保存できなかったよ');}
+  if(QT.auto&&it.tags.includes(t))setTimeout(()=>qtGo(1),250);
+});
+$('#qtAuto').onclick=()=>{QT.auto=!QT.auto;saveQT();qtOpts();toast(QT.auto?'タグを押したら次の画像に進むよ（人数だけ付けたい時に便利）':'自分で「次へ」を押す設定にしたよ');};
+$('#qtOnly').onclick=async()=>{
+  const btns=[{label:'全部を表示',value:'__all'}].concat(qtGroups().map(g=>({label:`「${g.name}」が未設定の画像だけ`,value:g.name})));
+  btns.push({label:'閉じる',value:null,primary:true});
+  const r=await dialog({title:'表示する画像',msg:'付け忘れだけを順番に出せるよ',buttons:btns});
+  if(!r.btn)return;
+  QT.only=r.btn==='__all'?'':r.btn;saveQT();qtFilter();qtIdx=0;
+  if(!qtList.length)toast('その条件の画像はないよ');
+  qtShow();
+};
+$('#qtSet').onclick=async()=>{
+  const r=await tagGroupPicker();
+  if(!r)return;QT.groups=r;if(QT.only&&!r.includes(QT.only))QT.only='';saveQT();qtFilter();qtShow();
+};
+function tagGroupPicker(){
+  return new Promise(res=>{
+    let sel=new Set(QT.groups);
+    const draw=()=>`<div class="chips wrap">`+TAGS.map(g=>`<button class="chip ${sel.has(g.name)?'on':''}" data-gp="${esc(g.name)}">${esc(g.name)}</button>`).join('')+`</div>`;
+    tagState={title:'',sel:new Set(),res:()=>{}};
+    $('#tagTitle').textContent='表示するタググループ';$('#tagDesc').textContent='タグ付けモードで下に並べるグループを選んでね';$('#tagOk').textContent='決定';
+    $('#tagBody').innerHTML=draw();
+    const onClick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;e.stopPropagation();const n=b.dataset.gp;if(sel.has(n))sel.delete(n);else sel.add(n);b.classList.toggle('on');};
+    $('#tagBody').addEventListener('click',onClick,true);
+    tagState.res=v=>{$('#tagBody').removeEventListener('click',onClick,true);res(v?TAGS.map(g=>g.name).filter(n=>sel.has(n)):null);};
+    tagState.clearHook=()=>{sel.clear();$('#tagBody').innerHTML=draw();};
+    $('#tagLayer').classList.remove('hidden');
+  });
+}
+// 横スワイプ
+(()=>{let sx=null,sy=0;const w=$('.qtimg');
+  w.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  w.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)qtGo(dx<0?1:-1);},{passive:true});
+})();
 /* ================= 起動 ================= */
 try{const d=JSON.parse(localStorage.getItem(LS_LIB)||'null');if(d&&Array.isArray(d.poses))lib.poses=d.poses.filter(p=>p&&p.id);}catch(_){}
 try{
