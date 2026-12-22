@@ -17,7 +17,7 @@ header{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(
 header .ttl{flex:1;min-width:0}
 header h1{font-size:16px;margin:0;color:var(--accentD)}
 #curName{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtn{border:none;background:var(--soft);border-radius:12px;padding:5px 7px;min-width:48px;display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:1.2}
+.hbtn{border:none;background:var(--soft);border-radius:12px;padding:5px 4px;min-width:46px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:1.2}
 .hbtn b{font-size:18px;font-weight:normal}
 #view{position:relative;height:46dvh;min-height:250px;background:radial-gradient(circle at 50% 40%,#ffffff 0%,#fdeef3 70%,#f9e1ea 100%)}
 #cv{width:100%;height:100%;display:block;touch-action:none}
@@ -113,7 +113,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 .modetabs{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
-.modetabs button{border:none;background:none;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:bold;color:var(--sub)}
+.modetabs i{font-style:normal}
+body:not(.libmode) .modetabs i{display:none}
+body:not(.libmode) .modetabs button{padding:5px 7px}
+.modetabs button{white-space:nowrap;border:none;background:none;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:bold;color:var(--sub)}
 .modetabs button.on{background:#fff;color:var(--accentD);box-shadow:0 1px 4px rgba(200,120,150,.25)}
 body.libmode #view,body.libmode #panel,body.libmode .hbtn{display:none}
 #libView{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(90px + env(safe-area-inset-bottom));position:relative}
@@ -182,7 +185,20 @@ body:not(.libmode) .fab{display:none}
 .fc .ft{min-width:0}
 .fc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc small{font-size:11px;color:var(--sub)}
-#tagLayer{z-index:90}
+#tagLayer,#fpLayer,#phLayer{z-index:90}
+.selacts button.main{background:var(--accent);color:#fff}
+.fold{margin:10px 0}
+.fold summary{font-size:13px;font-weight:bold;color:var(--accentD);padding:10px 12px;background:var(--soft);border-radius:12px;cursor:pointer}
+.fsec button{border:none;background:var(--soft);color:var(--accentD);border-radius:8px;font-size:12px;padding:4px 9px;margin-left:8px}
+.fnew{grid-column:1/-1;border:1.5px dashed var(--line);background:none;border-radius:14px;padding:14px;font-size:14px;color:var(--accentD);font-weight:bold;margin-top:8px}
+#lcTag{flex:0 0 auto}
+.phbar{display:flex;gap:6px;margin-bottom:8px}
+.phr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.phr .pt{flex:1;min-width:0;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.5}
+.phr .pt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+.phr .pb{flex:0 0 36px;height:38px;border:none;border-radius:10px;background:var(--soft);color:var(--accentD);font-size:15px}
+.phr .pb:disabled{opacity:.3}
+#phText{height:96px;font-size:15px;resize:vertical}
 #qtLayer{align-items:stretch;justify-content:center;z-index:75;background:rgba(40,20,30,.55)}
 .qtbox{background:#fff;width:100%;max-width:520px;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .qttop{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:bold;color:var(--accentD)}
@@ -204,7 +220,7 @@ body:not(.libmode) .fab{display:none}
 <body>
 
 <header>
-  <div class="ttl"><div class="modetabs"><button class="on" data-mode="doll">🧍人形</button><button data-mode="lib">📚ライブラリ</button></div><div id="curName">新しいポーズ</div></div>
+  <div class="ttl"><div class="modetabs"><button class="on" data-mode="doll"><i>🧍</i>人形</button><button data-mode="lib"><i>📚</i>ライブラリ</button></div><div id="curName">新しいポーズ</div></div>
   <button class="hbtn" id="btnPreset"><b>🧍</b>プリセット</button>
   <button class="hbtn" id="btnLib"><b>📁</b>保存一覧</button>
   <button class="hbtn" id="btnSave"><b>💾</b>保存</button>
@@ -239,7 +255,7 @@ body:not(.libmode) .fab{display:none}
       <button class="minibtn" id="lbMore">⋯</button>
     </div>
     <div class="chips wrap" id="lbActive"></div>
-    <div class="lcrumb hidden" id="lcrumb"><button class="minibtn" id="lcBack">‹ フォルダ一覧</button><span id="lcTitle"></span><button class="minibtn act" id="lcTag">🏷 タグ付けモード</button></div>
+    <div class="lcrumb hidden" id="lcrumb"><button class="minibtn" id="lcBack">‹ 戻る</button><span id="lcTitle"></span><button class="minibtn hidden" id="lcEdit">✎</button><button class="minibtn act" id="lcTag">🏷 タグ付けモード</button></div>
     <div class="lcount" id="lbCount"></div>
   </div>
   <div id="lgrid"></div>
@@ -248,15 +264,16 @@ body:not(.libmode) .fab{display:none}
   <div id="lselbar" class="hidden">
     <div class="selinfo"><span id="lselCount">0枚</span><button class="minibtn" id="lsAll">表示中を全部選ぶ</button><button class="minibtn" id="lsCancel">やめる</button></div>
     <div class="selacts">
-      <button id="lsTagAdd">🏷＋<br>タグ追加</button><button id="lsTagDel">🏷−<br>タグを外す</button><button id="lsFav">★<br>お気に入り</button><button id="lsDel" class="danger">🗑<br>削除</button>
+      <button id="lsShare" class="main">📤<br>まとめて共有</button><button id="lsPhrase" class="main">💬<br>お願い文</button><button id="lsMove">📁<br>フォルダ移動</button><button id="lsFav">★<br>お気に入り</button>
+      <button id="lsTagAdd">🏷＋<br>タグ追加</button><button id="lsTagDel">🏷−<br>タグを外す</button><button id="lsNone">☐<br>選び直す</button><button id="lsDel" class="danger">🗑<br>削除</button>
     </div>
   </div>
 </div>
 
 <!-- 取り込み -->
 <div class="layer hidden" id="impLayer"><div class="sheet">
-  <h3>どのフォルダの画像？<button class="x" data-close>✕</button></h3>
-  <div class="desc">zipなら「📦 zipでまとめて取り込む」で1冊を一度に取り込めるよ。フォルダの場合は下のボタンを選んで、開いた画面で「選択」→「すべて選択」してね</div>
+  <h3>画像を取り込む<button class="x" data-close>✕</button></h3>
+  <div class="desc">入れるフォルダを決めてから画像を選ぶよ。開いた画面で「選択」→「すべて選択」でまとめて選べるよ（zipもOK）</div>
   <div id="impList"></div>
 </div></div>
 <div class="layer hidden" id="progLayer"><div class="dlg" style="text-align:center">
@@ -270,12 +287,14 @@ body:not(.libmode) .fab{display:none}
 <div class="layer hidden" id="ldLayer"><div class="ldbox">
   <div class="ldtop"><button class="x" id="ldClose">✕</button><span id="ldPos"></span><button class="ldfav" id="ldFav">☆</button></div>
   <div class="ldimgwrap"><button class="ldnav" id="ldPrev">‹</button><img id="ldImg" alt=""><button class="ldnav" id="ldNext">›</button></div>
-  <div class="ldname" id="ldName"></div>
+  <div class="ldname"><span id="ldName"></span> <button class="minibtn" id="ldRename">✎</button></div>
+  <button class="minibtn" id="ldFolder" style="margin-bottom:6px"></button>
   <div class="chips wrap" id="ldTags"></div>
   <button class="minibtn" id="ldTagEdit">🏷 タグを編集</button>
   <textarea id="ldMemo" class="search" placeholder="メモ（例：右の子を4人目にしたい）"></textarea>
   <div class="ldacts">
-    <button class="bigbtn" id="ldShare">共有・保存</button>
+    <button class="bigbtn" id="ldShare">📤 共有・保存</button>
+    <button class="bigbtn sub2" id="ldPhrase">💬 お願い文をコピー</button>
     <button class="bigbtn sub2" id="ldFlip">左右反転して共有</button>
     <button class="bigbtn sub2 dangerT" id="ldDel">削除</button>
   </div>
@@ -285,11 +304,31 @@ body:not(.libmode) .fab{display:none}
 <!-- タグ付けモード -->
 <div class="layer hidden" id="qtLayer"><div class="qtbox">
   <div class="qttop"><button class="x" id="qtClose">✕</button><span id="qtPos"></span><button class="minibtn" id="qtSet">⚙ 設定</button></div>
-  <div class="qtopts"><button class="minibtn" id="qtOnly"></button><button class="minibtn" id="qtAuto"></button></div>
+  <div class="qtopts"><button class="minibtn" id="qtOnly"></button><button class="minibtn" id="qtAuto"></button><button class="minibtn" id="qtFirst">⏮ 最初へ</button></div>
   <div class="qtimg"><img id="qtImg" alt=""></div>
   <div class="qtname" id="qtName"></div>
   <div id="qtTags"></div>
   <div class="qtnav"><button class="bigbtn sub2" id="qtPrev">‹ 前へ</button><button class="bigbtn" id="qtNext">次へ ›</button></div>
+</div></div>
+
+<!-- フォルダ選択 -->
+<div class="layer hidden" id="fpLayer"><div class="sheet">
+  <h3><span id="fpTitle"></span><button class="x" id="fpCancel">✕</button></h3>
+  <div class="desc" id="fpDesc"></div>
+  <div id="fpBody"></div>
+</div></div>
+
+<!-- お願い文 -->
+<div class="layer hidden" id="phLayer"><div class="sheet">
+  <h3>お願い文<button class="x" id="phClose">✕</button></h3>
+  <div class="desc" id="phDesc"></div>
+  <div class="phbar"><button class="minibtn" id="phEdit"></button><button class="minibtn" id="phAdd">＋ 新しいお願い文</button></div>
+  <div id="phList"></div>
+  <div id="phOut">
+    <div class="sub">コピーされる文（ここで直接書き足してもOK）</div>
+    <textarea id="phText" class="search" placeholder="上から選ぶと、ここに文ができるよ"></textarea>
+    <div class="tagfoot"><button class="bigbtn sub2" id="phClear">クリア</button><button class="bigbtn" id="phCopy">コピーする</button></div>
+  </div>
 </div></div>
 
 <!-- タグ選択 -->
@@ -331,12 +370,14 @@ body:not(.libmode) .fab{display:none}
 <!-- 画像書き出し -->
 <div class="layer hidden" id="expLayer"><div class="sheet">
   <h3>画像にする<button class="x" data-close>✕</button></h3>
-  <div class="desc">今のカメラの角度で書き出すよ（大きさと位置は自動で合わせられるよ）</div>
+  <div class="desc">今のカメラの角度で書き出すよ</div>
+  <div class="optrow"><div class="lb">写す範囲</div><div class="chips wrap" data-opt="fit"></div></div>
   <div class="optrow"><div class="lb">形</div><div class="chips wrap" data-opt="aspect"></div></div>
+  <details class="fold"><summary>詳しい設定（背景・色・影）</summary>
   <div class="optrow"><div class="lb">背景</div><div class="chips wrap" data-opt="bg"></div></div>
-  <div class="optrow"><div class="lb">全身が入るように自動で合わせる</div><div class="chips wrap" data-opt="fit"></div></div>
   <div class="optrow"><div class="lb">人形の色</div><div class="chips wrap" data-opt="color"></div></div>
   <div class="optrow"><div class="lb">床の影</div><div class="chips wrap" data-opt="shadow"></div></div>
+  </details>
   <button class="bigbtn" id="btnMakeImg">画像を作る</button>
 </div></div>
 
@@ -361,6 +402,7 @@ body:not(.libmode) .fab{display:none}
 <input type="file" id="fileIn" accept=".json,application/json,text/plain" class="hidden">
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
 <script>
 (function(){
 'use strict';
@@ -784,7 +826,7 @@ function renderImage(w,h,o){
   renderer.setPixelRatio(1);renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
   const keepCam=cam;
-  if(o.fit){cam=fitCam(cam,w/h);updateCamera();}
+  if(o.fit){cam=fitCam(cam,w/h,1,o.fit);updateCamera();}
   renderer.setClearColor(0xffffff,o.transparent?0:1);
   renderer.render(scene,camera);
   const url=renderer.domElement.toDataURL(o.type||'image/png',o.q);
@@ -799,8 +841,22 @@ function renderImage(w,h,o){
 const makeThumb=()=>renderImage(200,200,{type:'image/jpeg',q:0.75,fit:true,color:true});
 // 全身が画面に収まるカメラ位置を計算（角度はそのまま）
 const _sph=new THREE.Sphere();
-function fitCam(c,aspect,k){
-  root.updateMatrixWorld(true);box.setFromObject(root,true);box.getBoundingSphere(_sph);
+let camRegion='full';
+function regionBox(region){
+  if(!region||region==='full'||region===true)return box.setFromObject(root,true);
+  const ok=region==='face'?['head','neck']:['head','neck','chest','abdomen','upperArm','foreArm','hand'];
+  const w=pivots.waist.getWorldPosition(new THREE.Vector3()),up=pivots.neck.getWorldPosition(new THREE.Vector3()).sub(w).normalize(),q=new THREE.Vector3();
+  box.makeEmpty();
+  pickables.forEach(m=>{
+    const pt=m.userData.part;if(m.userData.isJoint||!ok.includes(pt))return;
+    if((pt==='foreArm'||pt==='hand')&&m.getWorldPosition(q).sub(w).dot(up)<0)return; // 腰より下に垂らした手は含めない
+    box.expandByObject(m,true);
+  });
+  return box.isEmpty()?box.setFromObject(root,true):box;
+}
+function fitCam(c,aspect,k,region){
+  root.updateMatrixWorld(true);regionBox(region).getBoundingSphere(_sph);
+  if(region==='face')k=(k||1)*1.25;
   const v=35*DEG,hf=2*Math.atan(Math.tan(v/2)*aspect),f=Math.min(v,hf);
   return {...c,tx:_sph.center.x,ty:_sph.center.y,tz:_sph.center.z,r:clamp(_sph.radius/Math.sin(f/2)*(k||1),0.8,10)};
 }
@@ -835,7 +891,22 @@ function hitAt(x,y){
   const r=canvas.getBoundingClientRect();
   ndc.set(((x-r.left)/r.width)*2-1,-((y-r.top)/r.height)*2+1);
   raycaster.setFromCamera(ndc,camera);
-  return raycaster.intersectObjects(pickables,false)[0]||null;
+  const hit=raycaster.intersectObjects(pickables,false)[0]||null;
+  // ひじ・ひざの近くを触ったら、前腕やすねより関節を優先する。すぐ脇の背景でも拾う
+  let best=null,bd=1e9;
+  ['elbow','knee'].forEach(b=>['L','R'].forEach(s=>{
+    const c=pivots[b+s].getWorldPosition(new THREE.Vector3());
+    if(hit){
+      const u=hit.object.userData,near=b==='elbow'?['upperArm','foreArm']:['thigh','shin'];
+      const mine=u.joint===b+s||(near.includes(u.part)&&JDEF[u.joint].side===s);
+      if(!mine)return;const d=hit.point.distanceTo(c);if(d<(b==='elbow'?0.085:0.1)&&d<bd){bd=d;best=b+s;}
+    }else{
+      const q=c.clone().project(camera),d=Math.hypot((q.x+1)/2*r.width+r.left-x,(1-q.y)/2*r.height+r.top-y);
+      if(d<16&&d<bd){bd=d;best=b+s;}
+    }
+  }));
+  if(best){const c=pivots[best].getWorldPosition(new THREE.Vector3());return {object:jointSpheres[best],point:hit?hit.point:c};}
+  return hit;
 }
 // 触った部分 → どう動かすか
 function dragPlan(m){
@@ -991,13 +1062,14 @@ canvas.addEventListener('pointerup',endPtr);
 canvas.addEventListener('pointercancel',endPtr);
 canvas.addEventListener('wheel',e=>{e.preventDefault();cam.r=clamp(cam.r*(1+Math.sign(e.deltaY)*0.08),0.8,10);updateCamera();},{passive:false});
 
-const CAMS=[['正面',0,85],['ななめ',35,80],['横',90,85],['後ろ',180,85],['あおり',15,100],['見下ろし',20,45],['全身',null,null]];
-$('#camChips').innerHTML=CAMS.map((c,i)=>`<button class="cchip" data-c="${i}">${c[0]}</button>`).join('');
+const CAMS=[['全身',null,null,'full'],['上半身',null,null,'upper'],['顔まわり',null,null,'face'],['正面',0,85],['ななめ',35,80],['斜め上',35,58],['見下ろし',20,45],['横',90,85],['後ろ',180,85],['あおり',15,100]];
+$('#camChips').innerHTML=CAMS.map((c,i)=>`<button class="cchip" data-c="${i}">${c[3]?'📐':''}${c[0]}</button>`).join('');
 $('#camChips').addEventListener('click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
   const c=CAMS[+b.dataset.c];
   if(c[1]!==null)cam={...cam,theta:c[1],phi:c[2]};
-  cam=fitCam(cam,camera.aspect,1.12);cam.ty-=cam.r*0.03;updateCamera();saveCurrent();
+  if(c[3]){camRegion=c[3];EXP.fit=c[3];}
+  cam=fitCam(cam,camera.aspect,1.12,camRegion);cam.ty-=cam.r*0.03;updateCamera();saveCurrent();
 });
 
 /* ================= パネル ================= */
@@ -1042,6 +1114,8 @@ function doQA(q){
   const T=pivots[effK].getWorldPosition(new THREE.Vector3()).addScaledVector(dirs[q[3]],q[4]);
   aimJoint(k,pivots[effK],T);mirrorSync([k]);if(mirrorOn)applyPose(true);
 }
+let axOpen=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='axFold')axOpen=e.target.open;},true);
 function renderControls(){
   const d=JDEF[sel];
   const limb=d.side?(['shoulder','elbow','wrist'].includes(d.base)?'腕':'脚'):'';
@@ -1050,8 +1124,9 @@ function renderControls(){
   h+=`</div></div>`;
   const qg=QA_GROUP[d.base||sel];
   if(qg){
-    h+=`<div class="sub">ワンタッチ調整（長押しで続けて動くよ）</div><div class="qa">`+QA[qg].map((q,i)=>`<button data-qa="${i}">${q[0]}</button>`).join('')+`</div><div class="sub">細かく調整</div>`;
+    h+=`<div class="sub">ワンタッチ調整（長押しで続けて動くよ）</div><div class="qa">`+QA[qg].map((q,i)=>`<button data-qa="${i}">${q[0]}</button>`).join('')+`</div>`;
   }
+  if(qg)h+=`<details class="fold" id="axFold" ${axOpen?'open':''}><summary>角度を数字で細かく調整</summary>`;
   d.axes.forEach(([ax,label,mn,mx,unit])=>{
     const v=pose.j[sel][ax];
     h+=`<div class="axis"><div class="top"><span>${label}</span><span class="val" id="val_${ax}">${v}${unit||'°'}</span></div>
@@ -1059,6 +1134,7 @@ function renderControls(){
     <input type="range" min="${mn}" max="${mx}" step="1" value="${v}" data-ax="${ax}">
     <button class="pm" data-pm="1" data-ax="${ax}">＋</button></div></div>`;
   });
+  if(qg)h+=`</details>`;
   if(d.base==='wrist'){
     const cur=pose.hands[d.side];
     h+=`<div class="sub">${d.side==='R'?'右':'左'}手の形</div><div class="chips wrap">`+
@@ -1244,16 +1320,26 @@ async function importText(t){
   if(saveLib()){renderLib();updateCurName();toast(`${items.length}件読み込んだよ`);}
 }
 
-async function shareOrDownload(file,altLabel){
+async function shareFiles(files,altLabel){
+  altLabel=altLabel||'画像を1枚ずつ開いて長押し';
+  const can=navigator.canShare&&navigator.canShare({files});
+  if(can){
+    try{await navigator.share({files});return;}
+    catch(e){
+      if(e&&e.name==='AbortError')return;
+      if(e&&e.name==='NotAllowedError'){ // 準備に時間がかかった時は、もう一度押してもらう
+        const r=await dialog({title:'準備できたよ',msg:'下のボタンを押すと共有の画面が開くよ',buttons:[{label:'やめる',value:null},{label:'共有・保存する',value:1,primary:true}]});
+        if(!r.btn)return;
+        try{await navigator.share({files});return;}catch(e2){if(e2&&e2.name==='AbortError')return;}
+      }
+    }
+  }
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}
-  }catch(e){if(e&&e.name==='AbortError')return;}
-  try{
-    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    files.forEach(file=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
     toast(`保存したよ（保存されない時は「${altLabel}」を使ってね）`);
   }catch(_){toast(`保存できなかったよ…「${altLabel}」を使ってね`);}
 }
+const shareOrDownload=(file,altLabel)=>shareFiles([file],altLabel);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);toast('コピーしたよ');}
   catch(_){await dialog({title:'コピーしてね',msg:'自動でコピーできなかったから、下の文字を全部選んでコピーしてね',textarea:{value:t,readonly:true},buttons:[{label:'閉じる',value:'ok',primary:true}]});}
@@ -1323,9 +1409,9 @@ $('#menuLayer').addEventListener('click',async e=>{
 ★ 関節を選ぶと「ワンタッチ調整」ボタンが出るよ。「ひざを閉じる」などは体の向きに合わせて動くから、座っている時でもちゃんと閉じるよ
 　・奥や手前に動かしたい時は、カメラを横に回してから引っ張ってね
 ① 細かく直したい時は、部分をタップするか下の関節ボタンを選んでね
-② スライダーで角度を調整。−／＋は長押しで連続で動くよ
+② 「角度を数字で細かく調整」を開くとスライダーが出るよ。−／＋は長押しで連続で動くよ
 ③ 手首を選ぶと「手の形」も変えられるよ
-④ 1本指で回転、2本指で拡大・移動。下のボタンで正面・横などに切り替え（「全身」で人形全体が映るよ）
+④ 1本指で回転、2本指で拡大・移動。下のボタンで正面・斜め上などに切り替え。「📐」は写す範囲（全身・上半身・顔まわり）だよ
 ⑤ 🖼️画像で書き出して、画像生成アプリに添付してね
 
 ・人形はいつも床に立つ（一番低いところが床につく）ように自動で調整されるよ
@@ -1336,8 +1422,8 @@ $('#menuLayer').addEventListener('click',async e=>{
 });
 
 // 画像書き出し
-const EXP={aspect:'1:1',bg:'white',shadow:'on',fit:'on',color:'mono'};
-const EXP_OPTS={aspect:[['1:1','正方形'],['3:4','縦長 3:4'],['9:16','縦長 9:16'],['4:3','横長 4:3']],bg:[['white','白'],['clear','透明']],shadow:[['on','あり'],['off','なし']],fit:[['on','合わせる'],['off','今の画面のまま']],color:[['mono','単色'],['color','色分けのまま']]};
+const EXP={aspect:'1:1',bg:'white',shadow:'on',fit:'full',color:'mono'};
+const EXP_OPTS={aspect:[['1:1','正方形'],['3:4','縦長 3:4'],['9:16','縦長 9:16'],['4:3','横長 4:3']],bg:[['white','白'],['clear','透明']],shadow:[['on','あり'],['off','なし']],fit:[['full','全身'],['upper','上半身'],['face','顔まわり'],['off','今の画面のまま']],color:[['mono','単色'],['color','色分けのまま']]};
 function renderExpOpts(){
   document.querySelectorAll('#expLayer [data-opt]').forEach(el=>{
     const k=el.dataset.opt;
@@ -1353,7 +1439,7 @@ let lastImg=null;
 $('#btnMakeImg').onclick=()=>{
   const [aw,ah]=EXP.aspect.split(':').map(Number);
   const L=1024,w=aw>=ah?L:Math.round(L*aw/ah),h=ah>=aw?L:Math.round(L*ah/aw);
-  lastImg=renderImage(w,h,{transparent:EXP.bg==='clear',shadow:EXP.shadow==='on',fit:EXP.fit==='on',color:EXP.color==='color'});
+  lastImg=renderImage(w,h,{transparent:EXP.bg==='clear',shadow:EXP.shadow==='on',fit:EXP.fit==='off'?false:EXP.fit,color:EXP.color==='color'});
   $('#outImg').src=lastImg;closeSheets();$('#imgLayer').classList.remove('hidden');
 };
 $('#btnCloseImg').onclick=()=>$('#imgLayer').classList.add('hidden');
@@ -1398,7 +1484,7 @@ const DEFAULT_TAGS=[
   {name:'本',tags:['ポーズふたり','ポーズ集1','ポーズ男の子']},
   {name:'種類',tags:['日常','アクション','恋人','決めポーズ','基本','バリエーション','ユニーク','顔と服','おまけ','手のポーズ','バトル','いろいろ']},
   {name:'人数',tags:['1人','2人','3人以上']},
-  {name:'内容',tags:['ポーズ','手','表情','体型','動物','服']},
+  {name:'資料の種類',tags:['ポーズ','服','髪型','小物','背景','表情','手','体型','動物']},
   {name:'動き',tags:['立ち','座り','寝る','歩く・走る','ジャンプ','ハグ','手をつなぐ']},
   {name:'小物',tags:['椅子','ソファ','乗り物','机']},
   {name:'体型',tags:['ちび','普通']},
@@ -1415,6 +1501,13 @@ try{const t=JSON.parse(localStorage.getItem(LS_TAGS)||'null');if(Array.isArray(t
 if(!TAGS.length)TAGS=clone(DEFAULT_TAGS);
 const saveTags=()=>{try{localStorage.setItem(LS_TAGS,JSON.stringify(TAGS));}catch(_){}};
 const allTagNames=()=>TAGS.flatMap(g=>g.tags);
+// 「内容」→「資料の種類」（1回だけ。あとから消したタグは復活させない）
+try{if(!localStorage.getItem('poseMaker_v1_mig1')){
+  let g=TAGS.find(x=>x.name==='資料の種類');
+  if(!g){g=TAGS.find(x=>x.name==='内容');if(g)g.name='資料の種類';else{g={name:'資料の種類',tags:[]};TAGS.push(g);}}
+  ['ポーズ','服','髪型','小物','背景','表情'].forEach(t=>{if(!allTagNames().includes(t))g.tags.push(t);});
+  saveTags();localStorage.setItem('poseMaker_v1_mig1','1');
+}}catch(_){}
 function ensureTag(name,group){
   if(allTagNames().includes(name))return;
   let g=TAGS.find(x=>x.name===group);if(!g){g={name:group,tags:[]};TAGS.push(g);}
@@ -1443,19 +1536,97 @@ const LDB={
   get(store,id){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 };
 
+/* ---- フォルダ ---- */
+const LS_FOLD='poseMaker_v1_folders';
+let FOLD=[]; // {id,group,name}
+try{const f=JSON.parse(localStorage.getItem(LS_FOLD)||'null');if(Array.isArray(f))FOLD=f.filter(x=>x&&x.id&&x.name&&x.group);}catch(_){}
+const saveFold=()=>{try{localStorage.setItem(LS_FOLD,JSON.stringify(FOLD));return true;}catch(_){toast('フォルダを保存できなかったよ');return false;}};
+const PRESET_IDS=new Set(IMPORT_PRESETS.flatMap(P=>[...P.folders.map(F=>P.book+'/'+F[0]+'/'),P.book+'/_/']));
+const isBook=g=>IMPORT_PRESETS.some(P=>P.book===g);
+const validLoc=id=>id==='other'||PRESET_IDS.has(id)||FOLD.some(f=>f.id===id);
+function homeLoc(it){ // 取り込んだ時の元の場所
+  if(it.src.startsWith('doll/'))return 'doll';
+  const a=it.src.split('/'),id=a[0]+'/'+a[1]+'/';
+  return a.length>2&&PRESET_IDS.has(id)?id:'other';
+}
+const locOf=it=>it.folder&&validLoc(it.folder)?it.folder:homeLoc(it);
 let libFolder=null;
 function folderDefs(){
+  const loc=id=>it=>locOf(it)===id;
   const d=[
     {sec:'まとめ',id:'all',label:'すべての画像',icon:'🗂',test:()=>true},
     {sec:'まとめ',id:'fav',label:'お気に入り',icon:'★',test:it=>it.fav},
-    {sec:'まとめ',id:'doll',label:'人形で作ったポーズ',icon:'🧍',test:it=>it.src.startsWith('doll/')},
-    {sec:'まとめ',id:'other',label:'その他の取り込み',icon:'📎',test:it=>it.src.startsWith('other/')}
+    {sec:'まとめ',id:'doll',label:'人形で作ったポーズ',icon:'🧍',test:loc('doll')},
+    {sec:'まとめ',id:'other',label:'その他の取り込み',icon:'📎',test:loc('other')}
   ];
+  const user=(g,sec)=>FOLD.filter(f=>f.group===g).forEach(f=>d.push({sec,group:g,user:true,id:f.id,label:f.name,test:loc(f.id)}));
   IMPORT_PRESETS.forEach(P=>{
-    P.folders.forEach(F=>{const pre=P.book+'/'+F[0]+'/';d.push({sec:'📘 '+P.book,id:pre,label:F[1],sub:F[0],test:it=>it.src.startsWith(pre)});});
-    const pre=P.book+'/_/';d.push({sec:'📘 '+P.book,id:pre,label:'分類なし',test:it=>it.src.startsWith(pre)});
+    const sec='📘 '+P.book;
+    P.folders.forEach(F=>{const id=P.book+'/'+F[0]+'/';d.push({sec,id,label:F[1],sub:F[0],test:loc(id)});});
+    const id=P.book+'/_/';d.push({sec,id,label:'分類なし',test:loc(id)});
+    user(P.book,sec);
   });
+  [...new Set(FOLD.map(f=>f.group))].filter(g=>!isBook(g)).forEach(g=>user(g,'📁 '+g));
   return d;
+}
+const locLabel=id=>{const f=folderDefs().find(x=>x.id===id);return f?(f.sec==='まとめ'?'':f.sec.replace(/^\S+ /,'')+' › ')+f.label:'その他の取り込み';};
+async function askName(title,value,ph){
+  const r=await dialog({title,input:{value:value||'',placeholder:ph||''},buttons:[{label:'やめる',value:null},{label:'決定',value:1,primary:true}]});
+  return r.btn?(r.value||'').trim().slice(0,24):'';
+}
+async function createFolder(group){
+  if(!group){group=await askName('まとまりの名前','','例：ポーズ集4・服・小物');if(!group)return null;}
+  const name=await askName(`「${group}」の中に作るフォルダ名`,'','例：私服・ドレス・日常');
+  if(!name)return null;
+  const same=FOLD.find(f=>f.group===group&&f.name===name);
+  if(same){toast('同じ名前のフォルダがもうあるよ');return same.id;}
+  const f={id:'f_'+uid(),group,name};FOLD.push(f);
+  if(!saveFold()){FOLD.pop();return null;}
+  return f.id;
+}
+let fpRes=null;
+function pickFolder(o){
+  return new Promise(res=>{
+    fpRes=res;$('#fpTitle').textContent=o.title;$('#fpDesc').textContent=o.desc||'';
+    const books=o.books?IMPORT_PRESETS.map(P=>P.book):[...new Set(FOLD.map(f=>f.group))].filter(isBook);
+    const groups=[...new Set(FOLD.map(f=>f.group))].filter(g=>!isBook(g)).concat(books);
+    const defs=folderDefs();
+    $('#fpBody').innerHTML=`<button class="bigbtn" data-fpg="" style="margin:0 0 12px">＋ 新しいまとまりを作る</button>`+
+      groups.map(g=>`<div class="tgrp"><div class="tg"><span>${isBook(g)?'📘':'📁'} ${esc(g)}</span></div><div class="chips wrap">`+
+        defs.filter(d=>d.user?d.group===g:(o.books&&d.sec==='📘 '+g&&d.sub)).map(d=>`<button class="chip" data-fp="${esc(d.id)}">${esc(d.label)}</button>`).join('')+
+        `<button class="chip add" data-fpg="${esc(g)}">＋ フォルダ</button></div></div>`).join('')+
+      `<div class="tgrp"><div class="tg"><span>そのほか</span></div><div class="chips wrap"><button class="chip" data-fp="other">📎 その他の取り込み</button></div></div>`;
+    $('#fpLayer').classList.remove('hidden');
+  });
+}
+function fpClose(v){$('#fpLayer').classList.add('hidden');const r=fpRes;fpRes=null;if(r)r(v);}
+$('#fpCancel').onclick=()=>fpClose(null);
+$('#fpLayer').addEventListener('click',async e=>{
+  if(e.target.id==='fpLayer'){fpClose(null);return;}
+  const a=e.target.closest('[data-fp]');if(a){fpClose(a.dataset.fp);return;}
+  const g=e.target.closest('[data-fpg]');if(g){const id=await createFolder(g.dataset.fpg);if(id)fpClose(id);}
+});
+async function moveItems(its,id){
+  its.forEach(it=>{if(homeLoc(it)===id)delete it.folder;else it.folder=id;});
+  try{await putItems(its);toast(`${its.length}枚を「${locLabel(id)}」に移したよ`);return true;}catch(_){toast('保存できなかったよ');return false;}
+}
+async function editFolder(id){
+  const f=FOLD.find(x=>x.id===id);if(!f)return;
+  const its=LIB.filter(i=>i.folder===id);
+  const r=await dialog({title:`「${f.name}」`,msg:`まとまり：${f.group}\n${its.length}枚入っているよ`,buttons:[{label:'✎ 名前を変える',value:'ren'},{label:'📁 別のまとまりに移す',value:'grp'},{label:'🗑 このフォルダを削除',value:'del',danger:true},{label:'閉じる',value:null,primary:true}]});
+  if(r.btn==='ren'){const n=await askName('フォルダの名前',f.name);if(n){if(FOLD.some(x=>x!==f&&x.group===f.group&&x.name===n))toast('同じ名前のフォルダがもうあるよ');else{f.name=n;saveFold();}}}
+  else if(r.btn==='grp'){
+    const gs=[...new Set([...FOLD.map(x=>x.group),...IMPORT_PRESETS.map(P=>P.book)])].filter(g=>g!==f.group);
+    const q=await dialog({title:'どのまとまりに移す？',buttons:[...gs.map(g=>({label:g,value:'g:'+g})),{label:'＋ 新しいまとまり',value:'new'},{label:'やめる',value:null,primary:true}]});
+    let g=q.btn==='new'?await askName('まとまりの名前','','例：服'):q.btn?q.btn.slice(2):'';
+    if(g){if(FOLD.some(x=>x!==f&&x.group===g&&x.name===f.name))toast('移す先に同じ名前のフォルダがあるよ');else{f.group=g;saveFold();}}
+  }else if(r.btn==='del'){
+    if(!await confirmDlg(`フォルダ「${f.name}」を削除するよ。\n中の${its.length}枚は消えないで、元の場所（その他の取り込みなど）に戻るよ`,'削除する',true))return;
+    its.forEach(i=>delete i.folder);
+    try{await putItems(its);}catch(_){toast('保存できなかったよ');return;}
+    FOLD=FOLD.filter(x=>x!==f);saveFold();libFolder=null;toast('フォルダを削除したよ');
+  }
+  renderLibGrid();
 }
 let LIB=[],libReady=false,libFilter=new Set(),libFav=false,libQ='',libList=[],libShown=0,selMode=false,selSet=new Set();
 const thumbURL=new Map();
@@ -1471,8 +1642,8 @@ function setMode(m){
   document.body.classList.toggle('libmode',m==='lib');
   document.querySelectorAll('.modetabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   $('#libView').classList.toggle('hidden',m!=='lib');
-  if(m==='lib'){$('#curName').textContent='ポーズ集・自作の画像';initLib().then(ok=>{if(ok)renderLibGrid();});}
-  else{exitSel();updateCurName();resize();}
+  if(m==='lib'){$('#curName').textContent='ポーズ集・設定資料';initLib().then(ok=>{if(ok)renderLibGrid();});}
+  else{exitSel();updateCurName();resize();setTimeout(hideHint,6000);}
 }
 document.querySelector('.modetabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 
@@ -1485,8 +1656,9 @@ function filtered(){
     for(const t of ft)if(!it.tags.includes(t))return false;
     if(q&&!(it.name.toLowerCase().includes(q)||(it.memo||'').toLowerCase().includes(q)||it.tags.some(t=>t.toLowerCase().includes(q))))return false;
     return true;
-  }).sort((a,b)=>(a.order||0)-(b.order||0)||natCmp(a.src,b.src));
+  }).sort((a,b)=>(a.order||0)-(b.order||0)||natCmp(sortKey(a),sortKey(b)));
 }
+const sortKey=it=>it.src.startsWith('u/')?'other/'+it.name:it.src;
 function renderLibBar(){
   $('#lbFav').classList.toggle('act',libFav);$('#lbFav').textContent=libFav?'★ お気に入り':'☆ お気に入り';
   $('#lbFilter').classList.toggle('act',libFilter.size>0);
@@ -1498,32 +1670,38 @@ function renderHome(){
   const g=$('#lgrid');g.classList.add('home');
   $('#lcrumb').classList.add('hidden');
   renderLibBar();$('#lbCount').textContent=LIB.length?`全${LIB.length}枚`:'';
-  if(!LIB.length){g.innerHTML='<div class="lempty">まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集の画像を入れてね</div>';return;}
-  const sorted=[...LIB].sort((a,b)=>natCmp(a.src,b.src));
   let h='',sec='';
-  folderDefs().forEach((f,i)=>{
-    const its=sorted.filter(f.test);
-    if(!its.length&&f.id!=='all')return;
-    if(f.sec!==sec){sec=f.sec;h+=`<div class="fsec">${esc(sec)}</div>`;}
-    const th=f.icon&&f.id!=='all'?`<span class="ph">${f.icon}</span>`:`<img src="${tURL(its[0])}" alt="">`;
-    h+=`<button class="fc" data-fd="${i}">${th}<span class="ft"><b>${esc(f.label)}</b><small>${its.length}枚${f.sub?'・'+esc(f.sub):''}</small></span></button>`;
+  if(!LIB.length)h='<div class="lempty">まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集や資料の画像を入れてね</div>';
+  const cnt=new Map(),first=new Map(),put=(k,it)=>{cnt.set(k,(cnt.get(k)||0)+1);const f=first.get(k);if(!f||natCmp(sortKey(it),sortKey(f))<0)first.set(k,it);};
+  LIB.forEach(it=>{put('all',it);put(locOf(it),it);if(it.fav)put('fav',it);});
+  folderDefs().forEach(f=>{
+    const n=cnt.get(f.id)||0;
+    if(!n&&!f.user)return;
+    if(f.sec!==sec){sec=f.sec;h+=`<div class="fsec">${esc(sec)}${f.user&&!isBook(f.group)?`<button data-gren="${esc(f.group)}">✎</button>`:''}</div>`;}
+    const th=(f.icon&&f.id!=='all')||!n?`<span class="ph">${f.icon||'📁'}</span>`:`<img src="${tURL(first.get(f.id))}" alt="">`;
+    h+=`<button class="fc" data-fd="${esc(f.id)}">${th}<span class="ft"><b>${esc(f.label)}</b><small>${n}枚${f.sub?'・'+esc(f.sub):''}</small></span></button>`;
   });
-  g.innerHTML=h;
+  g.innerHTML=h+'<button class="fnew" data-fnew="1">＋ 新しいフォルダを作る</button>';
 }
-function renderLibGrid(){
-  if(isHome()){libList=[];renderHome();return;}
+function renderLibGrid(keep){
+  const st=$('#libView').scrollTop,was=libShown;
+  if(libFolder)libFolder=folderDefs().find(f=>f.id===libFolder.id)||null;
+  if(isHome()){libList=[];libShown=0;renderHome();return;}
   $('#lgrid').classList.remove('home');
   libList=filtered();libShown=0;
   $('#lgrid').innerHTML='';
   $('#lgrid').classList.toggle('selmode',selMode);
   $('#lcrumb').classList.remove('hidden');
   $('#lcTitle').textContent=libFolder?libFolder.label:'検索結果（すべての画像）';
+  $('#lcEdit').classList.toggle('hidden',!(libFolder&&libFolder.user));
   renderLibBar();
   if(!libList.length){
     $('#lgrid').innerHTML=`<div class="lempty">${LIB.length?'見つからなかったよ。タグや検索を変えてみてね':'まだ画像がないよ<br>右下の「＋ 取り込む」から<br>ポーズ集の画像を入れてね'}</div>`;
+    if(libFolder&&libFolder.user&&!libQ.trim()&&!libFilter.size&&!libFav)$('#lgrid').innerHTML='<div class="lempty">このフォルダはまだ空だよ<br>「＋ 取り込む」で入れるか、ほかの画像を「選択」→「フォルダ移動」で移してね</div>';
     return;
   }
   moreGrid();
+  if(keep===true){while(libShown<Math.min(was,libList.length))moreGrid();$('#libView').scrollTop=st;}
 }
 function moreGrid(){
   if(libShown>=libList.length)return;
@@ -1543,25 +1721,60 @@ $('#lbFilter').onclick=async()=>{
 };
 $('#lgrid').addEventListener('click',e=>{
   const fc=e.target.closest('[data-fd]');
-  if(fc){libFolder=folderDefs()[+fc.dataset.fd];renderLibGrid();$('#libView').scrollTop=0;return;}
+  if(fc){libFolder=folderDefs().find(f=>f.id===fc.dataset.fd)||null;renderLibGrid();$('#libView').scrollTop=0;return;}
+  if(e.target.closest('[data-fnew]')){pickNew();return;}
+  const gr=e.target.closest('[data-gren]');if(gr){editGroup(gr.dataset.gren);return;}
   const c=e.target.closest('.li');if(!c)return;
   const id=c.dataset.id;
   if(selMode){if(selSet.has(id))selSet.delete(id);else selSet.add(id);c.classList.toggle('sel');updSel();return;}
   openDetail(libList.findIndex(x=>x.id===id));
 });
 
+async function pickNew(){
+  const gs=[...new Set(FOLD.map(f=>f.group))];
+  let g='';
+  if(gs.length){
+    const r=await dialog({title:'どこに作る？',buttons:[...gs.map(x=>({label:'📁 '+x,value:'g:'+x})),{label:'＋ 新しいまとまり',value:'new'},{label:'やめる',value:null,primary:true}]});
+    if(!r.btn)return;if(r.btn!=='new')g=r.btn.slice(2);
+  }
+  if(await createFolder(g))renderLibGrid();
+}
+async function editGroup(g){
+  const r=await dialog({title:`まとまり「${g}」`,buttons:[{label:'✎ 名前を変える',value:'ren'},{label:'＋ 中にフォルダを追加',value:'add'},{label:'閉じる',value:null,primary:true}]});
+  if(r.btn==='ren'){const n=await askName('まとまりの名前',g);if(n&&n!==g){if(FOLD.some(f=>f.group===n)||isBook(n))toast('同じ名前のまとまりがもうあるよ');else{FOLD.forEach(f=>{if(f.group===g)f.group=n;});saveFold();}}}
+  else if(r.btn==='add')await createFolder(g);
+  renderLibGrid();
+}
+$('#lcEdit').onclick=()=>{if(libFolder&&libFolder.user)editFolder(libFolder.id);};
+
 /* ---- 選択モード ---- */
 function updSel(){$('#lselCount').textContent=`${selSet.size}枚選択中`;}
 function exitSel(){selMode=false;selSet.clear();$('#lselbar').classList.add('hidden');$('#lbImport').classList.remove('hidden');$('#lbSelect').classList.remove('act');$('#lgrid').classList.remove('selmode');document.querySelectorAll('.li.sel').forEach(x=>x.classList.remove('sel'));}
 $('#lbSelect').onclick=()=>{
   if(selMode){exitSel();return;}
-  if(isHome()){libFolder=folderDefs()[0];renderLibGrid();}
   selMode=true;$('#lselbar').classList.remove('hidden');$('#lbImport').classList.add('hidden');$('#lbSelect').classList.add('act');$('#lgrid').classList.add('selmode');updSel();
-  toast('画像をタップして選んでね');
+  toast(isHome()?'フォルダを開いて、画像をタップして選んでね':'画像をタップして選んでね。別のフォルダの画像も一緒に選べるよ');
 };
+$('#lsNone').onclick=()=>{selSet.clear();document.querySelectorAll('.li.sel').forEach(x=>x.classList.remove('sel'));updSel();};
+$('#lsMove').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  const id=await pickFolder({title:`${selSet.size}枚をどこに移す？`,books:true});
+  if(!id)return;
+  if(await moveItems(selItems(),id)){exitSel();renderLibGrid();}
+};
+$('#lsShare').onclick=async()=>{
+  if(!selSet.size){toast('先に画像を選んでね');return;}
+  if(selSet.size>10){toast('一度に共有できるのは10枚までにしてね');return;}
+  try{
+    const its=[...selSet].map(id=>LIB.find(i=>i.id===id)).filter(Boolean),fs=[];
+    for(let i=0;i<its.length;i++)fs.push(new File([await fullBlob(its[i])],`${i+1}_${its[i].name}.jpg`,{type:'image/jpeg'}));
+    await shareFiles(fs);
+  }catch(_){toast('画像が読めなかったよ');}
+};
+$('#lsPhrase').onclick=()=>openPhrases();
 $('#lsCancel').onclick=exitSel;
-$('#lcBack').onclick=()=>{libFolder=null;libQ='';$('#lq').value='';libFilter.clear();libFav=false;exitSel();renderLibGrid();$('#libView').scrollTop=0;};
-$('#lsAll').onclick=()=>{libList.forEach(it=>selSet.add(it.id));document.querySelectorAll('.li').forEach(x=>x.classList.add('sel'));updSel();};
+$('#lcBack').onclick=()=>{libFolder=null;libQ='';$('#lq').value='';libFilter.clear();libFav=false;renderLibGrid();$('#libView').scrollTop=0;};
+$('#lsAll').onclick=()=>{if(!libList.length){toast('先にフォルダを開いてね');return;}libList.forEach(it=>selSet.add(it.id));document.querySelectorAll('.li').forEach(x=>x.classList.add('sel'));updSel();};
 const selItems=()=>LIB.filter(it=>selSet.has(it.id));
 async function putItems(items){await LDB.run(['items'],'readwrite',t=>{const s=t.objectStore('items');items.forEach(it=>s.put(it));});}
 $('#lsTagAdd').onclick=async()=>{
@@ -1570,7 +1783,7 @@ $('#lsTagAdd').onclick=async()=>{
   if(!r||!r.size)return;
   const its=selItems();its.forEach(it=>{r.forEach(t=>{if(!it.tags.includes(t))it.tags.push(t);});});
   try{await putItems(its);toast(`${its.length}枚にタグを付けたよ`);}catch(_){toast('保存できなかったよ');}
-  exitSel();renderLibGrid();
+  exitSel();renderLibGrid(true);
 };
 $('#lsTagDel').onclick=async()=>{
   if(!selSet.size){toast('先に画像を選んでね');return;}
@@ -1579,13 +1792,13 @@ $('#lsTagDel').onclick=async()=>{
   if(!r||!r.size)return;
   its.forEach(it=>{it.tags=it.tags.filter(t=>!r.has(t));});
   try{await putItems(its);toast('タグを外したよ');}catch(_){toast('保存できなかったよ');}
-  exitSel();renderLibGrid();
+  exitSel();renderLibGrid(true);
 };
 $('#lsFav').onclick=async()=>{
   if(!selSet.size){toast('先に画像を選んでね');return;}
   const its=selItems();const on=!its.every(i=>i.fav);its.forEach(i=>i.fav=on);
   try{await putItems(its);toast(on?'お気に入りにしたよ':'お気に入りを外したよ');}catch(_){toast('保存できなかったよ');}
-  exitSel();renderLibGrid();
+  exitSel();renderLibGrid(true);
 };
 $('#lsDel').onclick=async()=>{
   if(!selSet.size){toast('先に画像を選んでね');return;}
@@ -1643,14 +1856,19 @@ $('#tagClear').onclick=()=>{if(tagState.clearHook){tagState.clearHook();return;}
 
 /* ---- 取り込み ---- */
 let impTags=null,impPrefix='',impCancel=false;
+let impFolder='';
 $('#lbImport').onclick=()=>{
-  $('#impList').innerHTML=IMPORT_PRESETS.map((b,bi)=>`<div class="imgrp">📘 ${esc(b.book)}</div><button class="bigbtn" style="margin:0 0 8px" data-zb="${bi}">📦 zipでまとめて取り込む</button><div class="grid3">`+
-    b.folders.map((f,fi)=>`<button class="pbtn" data-ib="${bi}" data-if="${fi}">${esc(f[0])}<br><span style="font-size:11px;color:var(--sub)">${esc(f[1])}</span></button>`).join('')+`</div>`).join('')+
-    `<div class="imgrp">そのほか</div><button class="bigbtn sub2" data-iother="1" style="margin-top:0">タグを選んで取り込む</button>`;
+  const cur=libFolder&&libFolder.user?libFolder:null;
+  $('#impList').innerHTML=(cur?`<button class="bigbtn" data-ihere="${esc(cur.id)}" style="margin:0 0 8px">📂 いま開いている「${esc(cur.label)}」に入れる</button>`:'')+
+    `<button class="bigbtn ${cur?'sub2':''}" data-iother="1" style="margin:0 0 14px">📁 フォルダを選んで（作って）入れる</button>`+
+    `<details class="fold"><summary>📘 ポーズ集の3冊はこちら</summary>`+IMPORT_PRESETS.map((b,bi)=>`<div class="imgrp" style="margin-top:14px">📘 ${esc(b.book)}</div><button class="bigbtn sub2" style="margin:0 0 8px" data-zb="${bi}">📦 zipでまとめて取り込む</button><div class="grid3">`+
+    b.folders.map((f,fi)=>`<button class="pbtn" data-ib="${bi}" data-if="${fi}">${esc(f[0])}<br><span style="font-size:11px;color:var(--sub)">${esc(f[1])}</span></button>`).join('')+`</div>`).join('')+`</details>`;
   openSheet('#impLayer');
 };
 let impBook=null;
 $('#impList').addEventListener('click',async e=>{
+  if(e.target.closest('summary'))return;
+  impFolder='';
   const zb=e.target.closest('[data-zb]');
   if(zb){
     impBook=IMPORT_PRESETS[+zb.dataset.zb];
@@ -1664,11 +1882,15 @@ $('#impList').addEventListener('click',async e=>{
     impTags=[P.book,F[1],...P.extra];impPrefix=P.book+'/'+F[0]+'/';
     impTags.forEach(t=>ensureTag(t,t===P.book?'本':['2人'].includes(t)?'人数':['ちび'].includes(t)?'体型':'種類'));
     if(F[1]==='手のポーズ'){impTags.push('手');}
-  }else if(e.target.closest('[data-iother]')){
+  }else if(e.target.closest('[data-iother],[data-ihere]')){
+    const here=e.target.closest('[data-ihere]');
     closeSheets();
-    const r=await tagPicker({title:'取り込む画像に付けるタグ',selected:new Set(),ok:'次へ（画像を選ぶ）'});
+    const id=here?here.dataset.ihere:await pickFolder({title:'どのフォルダに入れる？',desc:'「まとまり」は本の名前や「服」「小物」みたいな大きな分け方だよ'});
+    if(!id)return;
+    renderLibGrid();
+    const r=await tagPicker({title:'付けるタグ（なしでもOK）',desc:`「${locLabel(id)}」に入れるよ。あとからでも付けられるよ`,selected:new Set(),ok:'次へ（画像を選ぶ）'});
     if(!r)return;
-    impTags=[...r];impPrefix='other/';impBook=null;
+    impTags=[...r];impPrefix='other/';impBook=null;impFolder=id;
   }else return;
   closeSheets();
   const fi=$('#libFile');fi.value='';fi.click();
@@ -1693,11 +1915,29 @@ function shrink(src,max,q,flip){
   x.drawImage(src,0,0,c.width,c.height);
   return new Promise(r=>c.toBlob(b=>r({blob:b,w:c.width,h:c.height}),'image/jpeg',q));
 }
-async function addImage(src,{name,tags,srcKey,memo}){
+// 中身から作る番号（同じ名前でも中身が違えば別の画像として扱う）
+async function hashOf(blob){
+  const a=new Uint8Array(await blob.arrayBuffer());let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<a.length;i++){h1=Math.imul(h1^a[i],2654435761);h2=Math.imul(h2^a[i],1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(36)+(h1>>>0).toString(36)+'_'+a.length.toString(36);
+}
+async function sameImage(im,it){ // 前の版で取り込んだ画像と見た目が同じか
+  const sc=Math.min(1,900/Math.max(im.width,im.height));
+  if(Math.abs(Math.round(im.width*sc)-it.w)>1||Math.abs(Math.round(im.height*sc)-it.h)>1||!it.thumb)return false;
+  const px=async b=>{const i=await loadImg(b),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height);if(i.close)i.close();return d;};
+  const A=await px((await shrink(im,240,0.72)).blob),B=await px(it.thumb);
+  if(A.width!==B.width||A.height!==B.height)return false;
+  let sum=0,mx=0;for(let i=0;i<A.data.length;i+=4){const d=Math.abs(A.data[i]-B.data[i])+Math.abs(A.data[i+1]-B.data[i+1])+Math.abs(A.data[i+2]-B.data[i+2]);sum+=d;if(d>mx)mx=d;}
+  return sum/(A.data.length/4)<3&&mx<120;
+}
+async function addImage(src,{name,tags,srcKey,memo,folder,fav}){
   const full=await shrink(src,900,0.85),th=await shrink(src,240,0.72);
   if(!full.blob||!th.blob)throw new Error('blob');
   const id=uid();
-  const it={id,src:srcKey,name,tags:[...new Set(tags)],fav:false,memo:memo||'',w:full.w,h:full.h,thumb:th.blob,created:Date.now(),order:0};
+  const it={id,src:srcKey,name,tags:[...new Set(tags)],fav:!!fav,memo:memo||'',w:full.w,h:full.h,thumb:th.blob,created:Date.now(),order:0};
+  if(folder&&folder!=='other')it.folder=folder;
   await LDB.run(['items','images'],'readwrite',t=>{t.objectStore('items').put(it);t.objectStore('images').put({id,full:full.blob});});
   LIB.push(it);return it;
 }
@@ -1706,17 +1946,35 @@ async function runImport(tasks,title){
   if(!await initLib())return;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
   const have=new Set(LIB.map(i=>i.src));
-  impCancel=false;let ok=0,skip=0,fail=0,quota=false;
+  LIB.forEach(i=>{if(i.hash)have.add('u/'+i.hash);});
+  impCancel=false;let ok=0,skip=0,fail=0,moved=0,quota=false;
   $('#progTitle').textContent=title||'取り込み中…';$('#progLayer').classList.remove('hidden');
   for(let i=0;i<tasks.length;i++){
     if(impCancel)break;
     const t=tasks[i];
     $('#progText').textContent=`${i+1} / ${tasks.length}（${t.name}）`;$('#progBar').style.width=((i+1)/tasks.length*100)+'%';
-    if(have.has(t.key)){skip++;continue;}
+    if(t.key&&have.has(t.key)){skip++;continue;}
     try{
       const blob=await t.get();
-      const im=await loadImg(blob);
-      await addImage(im,{name:t.name,tags:t.tags,srcKey:t.key});
+      let im=null;
+      if(t.legacy){
+        const h=await hashOf(blob);t.key='u/'+h;
+        let ex=have.has(t.key)?LIB.find(x=>x.src===t.key||x.hash===h):null;
+        if(!ex){
+          im=await loadImg(blob);
+          const old=LIB.find(x=>t.legacy.includes(x.src)&&!x.hash);
+          if(old&&await sameImage(im,old)){old.hash=h;ex=old;}
+        }
+        if(ex){
+          if(im&&im.close)im.close();
+          have.add(t.key);
+          // 「その他」に入っていた画像は、今回選んだフォルダへ移す
+          if(t.folder&&t.folder!=='other'&&locOf(ex)==='other'){ex.folder=t.folder;t.tags.forEach(g=>{if(!ex.tags.includes(g))ex.tags.push(g);});moved++;}else skip++;
+          await putItems([ex]);continue;
+        }
+      }
+      if(!im)im=await loadImg(blob);
+      await addImage(im,{name:t.name,tags:t.tags,srcKey:t.key,folder:t.folder});
       if(im.close)im.close();
       have.add(t.key);ok++;
     }catch(e){
@@ -1727,14 +1985,15 @@ async function runImport(tasks,title){
   }
   $('#progLayer').classList.add('hidden');
   renderLibGrid();
-  let m=`${ok}枚取り込んだよ`;if(skip)m+=`（取り込み済み${skip}枚はとばしたよ）`;if(fail)m+=`\n読み込めなかった画像：${fail}枚`;
+  let m=`${ok}枚取り込んだよ`;if(moved)m+=`\n「その他」にもう入っていた${moved}枚は、このフォルダに移したよ`;if(skip)m+=`\n（もう入っている${skip}枚はとばしたよ）`;if(fail)m+=`\n読み込めなかった画像：${fail}枚`;
   if(quota)m+='\n保存容量がいっぱいになったみたい…途中で止めたよ';
   if(impCancel)m='途中で止めたよ。'+m;
   dialog({title:'取り込み完了',msg:m,buttons:[{label:'OK',value:1,primary:true}]});
 }
 async function importFiles(files,tags,prefix){
   files.sort((a,b)=>natCmp(a.name,b.name));
-  await runImport(files.map(f=>({key:prefix+f.name,name:f.name.replace(/\.[^.]+$/,''),tags,get:async()=>f})));
+  const free=prefix==='other/',folder=impFolder;
+  await runImport(files.map(f=>({key:free?'':prefix+f.name,legacy:free?['other/'+f.name]:null,folder:free?folder:'',name:f.name.replace(/\.[^.]+$/,''),tags,get:async()=>f})));
 }
 let zipLibP=null;
 function loadZipLib(){
@@ -1753,7 +2012,7 @@ async function importZips(zips,tags,prefix,book){
   $('#progLayer').classList.remove('hidden');
   try{await loadZipLib();}
   catch(_){$('#progLayer').classList.add('hidden');toast('zipを開く部品が読み込めなかったよ…ネットにつながっているか確認してね');return;}
-  const tasks=[];let readers=[];
+  const tasks=[];let readers=[];const seen=new Set(),free=prefix==='other/',folder=impFolder;
   for(const zf of zips){
     try{
       const rd=new zip.ZipReader(new zip.BlobReader(zf));readers.push(rd);
@@ -1772,7 +2031,9 @@ async function importZips(zips,tags,prefix,book){
           key=prefix+base; // フォルダのボタンから選んだzip（中にフォルダがない）
           const pf=book.folders.find(f=>prefix===book.book+'/'+f[0]+'/');if(pf)tg.push(pf[1]);
         }else key=prefix+parts.join('/');
-        tasks.push({key,name:base.replace(/\.[^.]+$/,''),tags:[...new Set(tg)],path,
+        if(!free&&seen.has(key))key+='@'+parts.join('/'); // 同じ名前が別の場所にもある時
+        seen.add(key);
+        tasks.push({key:free?'':key,legacy:free?['other/'+parts.join('/'),'other/'+base]:null,folder:free?folder:'',name:base.replace(/\.[^.]+$/,''),tags:[...new Set(tg)],path,
           get:async()=>await en.getData(new zip.BlobWriter(/\.png$/i.test(base)?'image/png':/\.gif$/i.test(base)?'image/gif':'image/jpeg'))});
       });
     }catch(e){toast(`「${zf.name}」が開けなかったよ`);}
@@ -1781,7 +2042,7 @@ async function importZips(zips,tags,prefix,book){
   if(!tasks.length){readers.forEach(r=>r.close().catch(()=>{}));toast('zipの中に画像が見つからなかったよ');return;}
   tasks.sort((a,b)=>natCmp(a.path,b.path));
   const folders=[...new Set(tasks.map(t=>t.tags.filter(x=>!tags.includes(x)).join('・')||'（分類なし）'))];
-  if(!await confirmDlg(`${tasks.length}枚の画像が見つかったよ。\n分類：${folders.join('、')}\n\n取り込む？（時間がかかるから、画面を開いたまま待ってね）`,'取り込む')){readers.forEach(r=>r.close().catch(()=>{}));return;}
+  if(!await confirmDlg(`${tasks.length}枚の画像が見つかったよ。\n${free?'入れる場所：'+locLabel(folder||'other'):'分類：'+folders.join('、')}\n\n取り込む？（時間がかかるから、画面を開いたまま待ってね）`,'取り込む')){readers.forEach(r=>r.close().catch(()=>{}));return;}
   await runImport(tasks,'zipから取り込み中…');
   readers.forEach(r=>r.close().catch(()=>{}));
 }
@@ -1795,6 +2056,7 @@ async function openDetail(i){
   $('#ldLayer').classList.remove('hidden');
   $('#ldPos').textContent=`${i+1} / ${libList.length}`;
   $('#ldName').textContent=it.name;
+  $('#ldFolder').textContent='📁 '+locLabel(locOf(it))+'（移動）';
   $('#ldFav').textContent=it.fav?'★':'☆';
   $('#ldTags').innerHTML=it.tags.length?it.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join(''):'<span style="font-size:12px;color:var(--sub)">タグなし</span>';
   $('#ldMemo').value=it.memo||'';
@@ -1810,7 +2072,10 @@ async function openDetail(i){
 }
 const curDetail=()=>libList[ldIdx];
 async function saveMemo(){const it=curDetail();if(!it)return;const v=$('#ldMemo').value.slice(0,500);if(v!==(it.memo||'')){it.memo=v;try{await putItems([it]);}catch(_){}}}
-function closeDetail(){saveMemo();$('#ldLayer').classList.add('hidden');renderLibGrid();}
+function closeDetail(){saveMemo();$('#ldLayer').classList.add('hidden');renderLibGrid(true);}
+$('#ldRename').onclick=async()=>{const it=curDetail(),n=await askName('画像の名前',it.name);if(!n)return;it.name=n;$('#ldName').textContent=n;try{await putItems([it]);}catch(_){toast('保存できなかったよ');}};
+$('#ldFolder').onclick=async()=>{const it=curDetail(),id=await pickFolder({title:'どこに移す？',books:true});if(!id)return;await moveItems([it],id);$('#ldFolder').textContent='📁 '+locLabel(locOf(it))+'（移動）';};
+$('#ldPhrase').onclick=()=>openPhrases();
 $('#ldClose').onclick=closeDetail;
 $('#ldMemo').addEventListener('blur',saveMemo);
 $('#ldPrev').onclick=()=>{saveMemo();openDetail(ldIdx-1);};
@@ -1831,7 +2096,7 @@ $('#ldFlip').onclick=async()=>{const it=curDetail();try{shareOrDownload(new File
 $('#ldDel').onclick=async()=>{
   const it=curDetail();
   if(!await confirmDlg(`「${it.name}」をライブラリから削除するよ。いい？\n（スマホの元の画像は消えないよ）`,'削除する',true))return;
-  await deleteItems([it.id]);$('#ldLayer').classList.add('hidden');renderLibGrid();
+  await deleteItems([it.id]);$('#ldLayer').classList.add('hidden');renderLibGrid(true);
 };
 // 横スワイプで前後
 (()=>{let sx=null,sy=0;const w=$('.ldimgwrap');
@@ -1856,12 +2121,57 @@ $('#btnImgToLib').onclick=async()=>{
   }catch(e){toast('保存できなかったよ…');}
 };
 
+/* ---- お願い文 ---- */
+const LS_PH='poseMaker_v1_phrases';
+const PH_DEFAULT=['ポーズと構図だけ参考にして、絵柄や服は真似しないで','この画像の服装で描いて','上半身だけにして','参考画像はちびキャラだけど、普通の等身で描いて','参考画像の等身に関係なく、ちびキャラで描いて','人数を○人にして'];
+let PH=null,phSel=[],phFill={},phEditing=false;
+try{const x=JSON.parse(localStorage.getItem(LS_PH)||'null');if(Array.isArray(x))PH=x.filter(p=>p&&p.id&&typeof p.text==='string');}catch(_){}
+if(!PH)PH=PH_DEFAULT.map((text,i)=>({id:'d'+i,text}));
+const savePH=()=>{try{localStorage.setItem(LS_PH,JSON.stringify(PH));}catch(_){toast('保存できなかったよ');}};
+const phText=p=>phFill[p.id]?p.text.replace(/○/g,()=>phFill[p.id]):p.text;
+function phCompose(){$('#phText').value=PH.filter(p=>phSel.includes(p.id)).map(phText).map(t=>/[。！？!?]$/.test(t)?t:t+'。').join('\n');}
+function renderPH(){
+  $('#phDesc').textContent=phEditing?'並べ替え・書き直し・削除ができるよ':'押して選んでね。いくつか選ぶと1つの文にまとまるよ';
+  $('#phEdit').textContent=phEditing?'✓ 編集をおわる':'✎ 編集・並べ替え';$('#phEdit').classList.toggle('act',phEditing);
+  $('#phOut').classList.toggle('hidden',phEditing);
+  $('#phList').innerHTML=PH.length?PH.map((p,i)=>`<div class="phr" data-ph="${esc(p.id)}"><button class="pt ${!phEditing&&phSel.includes(p.id)?'on':''}" data-pa="${phEditing?'edit':'sel'}">${esc(phEditing?p.text:phSel.includes(p.id)?phText(p):p.text)}</button>`+
+    (phEditing?`<button class="pb" data-pa="up" ${i?'':'disabled'}>↑</button><button class="pb" data-pa="down" ${i<PH.length-1?'':'disabled'}>↓</button><button class="pb" data-pa="del">🗑</button>`:'')+`</div>`).join(''):'<div class="empty">お願い文がないよ。「＋」から作ってね</div>';
+}
+function openPhrases(){phEditing=false;phSel=[];phFill={};renderPH();phCompose();$('#phLayer').classList.remove('hidden');}
+async function phAsk(title,v){
+  const r=await dialog({title,msg:'「○」を入れておくと、選ぶ時に数字や言葉を入れられるよ',textarea:{value:v||'',placeholder:'例：夜の場面にして'},buttons:[{label:'やめる',value:null},{label:'保存',value:1,primary:true}]});
+  return r.btn?(r.value||'').trim().slice(0,300):'';
+}
+$('#phClose').onclick=()=>$('#phLayer').classList.add('hidden');
+$('#phLayer').addEventListener('click',e=>{if(e.target.id==='phLayer')$('#phLayer').classList.add('hidden');});
+$('#phEdit').onclick=()=>{phEditing=!phEditing;renderPH();if(!phEditing)phCompose();};
+$('#phAdd').onclick=async()=>{const t=await phAsk('新しいお願い文');if(!t)return;PH.push({id:uid(),text:t});savePH();renderPH();toast('追加したよ');};
+$('#phList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pa]');if(!b)return;
+  const id=b.closest('.phr').dataset.ph,i=PH.findIndex(p=>p.id===id),p=PH[i],a=b.dataset.pa;if(!p)return;
+  if(a==='sel'){
+    if(phSel.includes(id)){phSel=phSel.filter(x=>x!==id);delete phFill[id];}
+    else{
+      if(p.text.includes('○')){const v=await askName(`○に入れる言葉（${p.text}）`,'','例：4');if(!v)return;phFill[id]=v;}
+      phSel.push(id);
+    }
+    renderPH();phCompose();return;
+  }
+  if(a==='edit'){const t=await phAsk('お願い文を直す',p.text);if(!t)return;p.text=t;delete phFill[id];phSel=phSel.filter(x=>x!==id);}
+  else if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);[PH[i],PH[j]]=[PH[j],PH[i]];}
+  else if(a==='del'){if(!await confirmDlg(`「${p.text}」を削除するよ。いい？`,'削除する',true))return;PH=PH.filter(x=>x!==p);phSel=phSel.filter(x=>x!==id);}
+  savePH();renderPH();
+});
+$('#phClear').onclick=()=>{phSel=[];phFill={};renderPH();$('#phText').value='';};
+$('#phCopy').onclick=()=>{const t=$('#phText').value.trim();if(!t){toast('先にお願い文を選んでね');return;}copyText(t);};
+
 /* ---- その他メニュー ---- */
 $('#lbMore').onclick=async()=>{
   const r=await dialog({title:'ライブラリのメニュー',buttons:[
-    {label:'🏷 タグの管理',value:'tags'},{label:'⬆️ タグのバックアップを書き出す',value:'exp'},{label:'⬇️ タグのバックアップを読み込む',value:'imp'},
+    {label:'💬 お願い文',value:'ph'},{label:'🏷 タグの管理',value:'tags'},{label:'⬆️ バックアップを書き出す',value:'exp'},{label:'⬇️ バックアップを読み込む',value:'imp'},
     {label:'💾 保存容量を見る',value:'quota'},{label:'閉じる',value:null,primary:true}]});
-  if(r.btn==='tags')openTagManager();
+  if(r.btn==='ph')openPhrases();
+  else if(r.btn==='tags')openTagManager();
   else if(r.btn==='exp')exportTagBackup();
   else if(r.btn==='imp'){tagBkIn.value='';tagBkIn.click();}
   else if(r.btn==='quota'){
@@ -1926,10 +2236,20 @@ async function removeTags(list){
   its.forEach(i=>{i.tags=i.tags.filter(t=>!s.has(t));});list.forEach(t=>libFilter.delete(t));
   try{await putItems(its);}catch(_){}
 }
-function exportTagBackup(){
-  const txt=JSON.stringify({app:'poseMakerLib',version:1,exportedAt:new Date().toISOString(),tagGroups:TAGS,
-    items:LIB.filter(i=>!i.src.startsWith('doll/')).map(i=>({src:i.src,name:i.name,tags:i.tags,fav:!!i.fav,memo:i.memo||''}))});
-  shareOrDownload(new File([txt],`pose_library_tags_${ymd()}.json`,{type:'application/json'}),'もう一度試す');
+const blobToURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+async function exportTagBackup(){
+  toast('バックアップを作っているよ…');
+  try{
+    const items=[];
+    for(const i of LIB){
+      const o={src:i.src,name:i.name,tags:i.tags,fav:!!i.fav,memo:i.memo||''};
+      if(i.hash)o.hash=i.hash;if(i.folder)o.folder=i.folder;
+      if(i.src.startsWith('doll/')){const rec=await LDB.get('images',i.id);if(rec&&rec.full)o.image=await blobToURL(rec.full);}
+      items.push(o);
+    }
+    const txt=JSON.stringify({app:'poseMakerLib',version:2,exportedAt:new Date().toISOString(),tagGroups:TAGS,folders:FOLD,phrases:PH,poses:lib.poses,items});
+    await shareFiles([new File([txt],`pose_library_backup_${ymd()}.json`,{type:'application/json'})],'もう一度試す');
+  }catch(_){toast('バックアップを作れなかったよ…もう一度試してね');}
 }
 const tagBkIn=document.createElement('input');tagBkIn.type='file';tagBkIn.accept='.json,application/json,text/plain';tagBkIn.className='hidden';document.body.appendChild(tagBkIn);
 tagBkIn.addEventListener('change',e=>{
@@ -1939,18 +2259,45 @@ tagBkIn.addEventListener('change',e=>{
     let d;try{d=JSON.parse(String(rd.result));}catch(_){toast('JSONの形が正しくないみたい');return;}
     if(!d||d.app!=='poseMakerLib'||!Array.isArray(d.items)){toast('ライブラリのバックアップじゃないみたい');return;}
     if(!await initLib())return;
-    if(Array.isArray(d.tagGroups))d.tagGroups.forEach(g=>{if(!g||typeof g.name!=='string'||!Array.isArray(g.tags))return;g.tags.forEach(t=>{if(typeof t==='string')ensureTag(t.slice(0,20),g.name.slice(0,20));});});
-    const bySrc=new Map(LIB.map(i=>[i.src,i]));const upd=[];let miss=0;
-    d.items.forEach(x=>{
-      if(!x||typeof x.src!=='string')return;
-      const it=bySrc.get(x.src);if(!it){miss++;return;}
+    if(Array.isArray(d.tagGroups))d.tagGroups.forEach(g=>{if(!g||typeof g.name!=='string'||!Array.isArray(g.tags))return;g.tags.forEach(t=>{if(typeof t==='string')ensureTag(t.slice(0,20),g.name==='内容'?'資料の種類':g.name.slice(0,20));});});
+    // フォルダ（同じまとまり・同じ名前があればそこに合わせる）
+    const fmap=new Map();
+    if(Array.isArray(d.folders))d.folders.forEach(f=>{
+      if(!f||typeof f.id!=='string'||typeof f.name!=='string'||typeof f.group!=='string'||!f.name||!f.group)return;
+      let e=FOLD.find(x=>x.id===f.id)||FOLD.find(x=>x.group===f.group&&x.name===f.name);
+      if(!e){e={id:'f_'+f.id.replace(/^f_/,'').replace(/[^\w]/g,'').slice(0,40),group:f.group.slice(0,24),name:f.name.slice(0,24)};FOLD.push(e);}
+      fmap.set(f.id,e.id);
+    });
+    saveFold();
+    let phN=0;
+    if(Array.isArray(d.phrases))d.phrases.forEach(p=>{if(p&&typeof p.text==='string'&&p.text&&!PH.some(x=>x.text===p.text)){PH.push({id:uid(),text:p.text.slice(0,300)});phN++;}});
+    if(phN)savePH();
+    let poseN=0;
+    if(Array.isArray(d.poses)){
+      d.poses.forEach(x=>{if(!x||!x.pose||typeof x.id!=='string'||lib.poses.some(q=>q.id===x.id))return;
+        lib.poses.push({id:x.id.slice(0,40),name:String(x.name||'名前なし').slice(0,60),pose:normalizePose(x.pose),cam:normCam(x.cam),thumb:validThumb(x.thumb),createdAt:Number(x.createdAt)||Date.now(),updatedAt:Number(x.updatedAt)||Date.now()});poseN++;});
+      if(poseN){lib.poses.sort((a,b)=>b.updatedAt-a.updatedAt);saveLib();}
+    }
+    const bySrc=new Map(LIB.map(i=>[i.src,i]));LIB.forEach(i=>{const h=i.hash||(i.src.startsWith('u/')?i.src.slice(2):'');if(h)bySrc.set('#'+h,i);});
+    const upd=[];let miss=0,dollN=0;const free=LIB.filter(i=>i.src.startsWith('u/')),used=new Set();
+    for(const x of d.items){
+      if(!x||typeof x.src!=='string')continue;
+      let it=bySrc.get(x.src)||bySrc.get('#'+(x.hash||(x.src.startsWith('u/')?x.src.slice(2):'?')));
+      if(!it&&x.src.startsWith('other/')&&!x.hash){const c=free.filter(i=>i.name===x.name&&!used.has(i.id));if(c.length===1)it=c[0];}
+      if(!it&&x.src.startsWith('doll/')&&validThumb(x.image)){
+        try{const im=await loadImg(await (await fetch(x.image)).blob());it=await addImage(im,{name:String(x.name||'人形のポーズ').slice(0,60),tags:[],srcKey:x.src});if(im.close)im.close();dollN++;}catch(_){}
+      }
+      if(!it){miss++;continue;}
+      used.add(it.id);
+      if(typeof x.name==='string'&&x.name)it.name=x.name.slice(0,60);
+      if(d.version>=2){const fo=x.folder&&(fmap.get(x.folder)||(validLoc(x.folder)?x.folder:''));if(fo)it.folder=fo;else delete it.folder;}
       it.tags=Array.isArray(x.tags)?[...new Set(x.tags.filter(t=>typeof t==='string').map(t=>t.slice(0,20)))]:it.tags;
       it.fav=!!x.fav;it.memo=typeof x.memo==='string'?x.memo.slice(0,500):'';upd.push(it);
       it.tags.forEach(t=>ensureTag(t,'その他'));
-    });
+    }
     try{await putItems(upd);}catch(_){toast('保存できなかったよ');return;}
     renderLibGrid();
-    dialog({title:'読み込み完了',msg:`${upd.length}枚のタグとメモを戻したよ`+(miss?`\nまだ取り込んでいない画像が${miss}枚分あったよ。画像を取り込んでからもう一度読み込んでね`:''),buttons:[{label:'OK',value:1,primary:true}]});
+    dialog({title:'読み込み完了',msg:`${upd.length}枚のタグ・メモ・フォルダを戻したよ`+(dollN?`\n人形で作った画像：${dollN}枚`:'')+(poseN?`\n保存した人形のポーズ：${poseN}件`:'')+(phN?`\nお願い文：${phN}個`:'')+(miss?`\nまだ取り込んでいない画像が${miss}枚分あったよ。画像を取り込んでからもう一度読み込んでね`:''),buttons:[{label:'OK',value:1,primary:true}]});
   };
   rd.readAsText(f);
 });
@@ -1960,6 +2307,7 @@ tagBkIn.addEventListener('change',e=>{
 const LS_QT='poseMaker_v1_qt';
 let QT={groups:['人数','動き','向き','小物'],only:'',auto:false};
 try{const q=JSON.parse(localStorage.getItem(LS_QT)||'null');if(q&&Array.isArray(q.groups))QT={...QT,...q};}catch(_){}
+QT.groups=QT.groups.map(g=>g==='内容'?'資料の種類':g);
 const saveQT=()=>{try{localStorage.setItem(LS_QT,JSON.stringify(QT));}catch(_){}};
 let qtList=[],qtBase=[],qtIdx=0,qtURL=null;
 function qtGroups(){return TAGS.filter(g=>QT.groups.includes(g.name));}
@@ -1971,8 +2319,18 @@ $('#lcTag').onclick=()=>{
   if(!libList.length){toast('画像がないよ');return;}
   qtBase=[...libList];qtFilter();
   if(!qtList.length){toast(`「${QT.only}」が未設定の画像はもうないよ`);QT.only='';saveQT();qtFilter();}
-  qtIdx=0;$('#qtLayer').classList.remove('hidden');qtShow();
+  qtIdx=qtResume();$('#qtLayer').classList.remove('hidden');qtShow();
+  if(qtIdx)toast('前回の続きからだよ（最初からなら「⏮ 最初へ」）');
 };
+const LS_QTP='poseMaker_v1_qtpos';
+let QTP={};try{const x=JSON.parse(localStorage.getItem(LS_QTP)||'null');if(x&&typeof x==='object')QTP=x;}catch(_){}
+const qtKey=()=>libFolder?libFolder.id:'all';
+function qtMark(id){if(id)QTP[qtKey()]=id;else delete QTP[qtKey()];try{localStorage.setItem(LS_QTP,JSON.stringify(QTP));}catch(_){}}
+function qtResume(){
+  const p=qtBase.findIndex(i=>i.id===QTP[qtKey()]);if(p<0)return 0;
+  const rest=new Set(qtBase.slice(p).map(i=>i.id)),n=qtList.findIndex(i=>rest.has(i.id));return n<0?0:n;
+}
+$('#qtFirst').onclick=()=>{qtIdx=0;qtShow();};
 function qtOpts(){
   $('#qtOnly').textContent=QT.only?`表示：${QT.only}が未設定だけ`:'表示：全部';$('#qtOnly').classList.toggle('act',!!QT.only);
   $('#qtAuto').textContent=QT.auto?'押したら次へ：ON':'押したら次へ：OFF';$('#qtAuto').classList.toggle('act',QT.auto);
@@ -1981,7 +2339,7 @@ async function qtShow(){
   qtOpts();
   if(!qtList.length){$('#qtPos').textContent='0 / 0';$('#qtImg').removeAttribute('src');$('#qtName').textContent='';$('#qtTags').innerHTML='<div class="empty">表示する画像がないよ</div>';return;}
   qtIdx=clamp(qtIdx,0,qtList.length-1);
-  const it=qtList[qtIdx],i=qtIdx;
+  const it=qtList[qtIdx],i=qtIdx;qtMark(it.id);
   $('#qtPos').textContent=`${i+1} / ${qtList.length}`;
   $('#qtName').textContent=it.name+(it.tags.length?'　｜　'+it.tags.join('・'):'');
   $('#qtPrev').disabled=i===0;$('#qtNext').textContent=i>=qtList.length-1?'おわり ✓':'次へ ›';
@@ -1991,10 +2349,10 @@ async function qtShow(){
   try{const rec=await LDB.get('images',it.id);if(qtIdx!==i||qtList[i]!==it)return;if(qtURL)URL.revokeObjectURL(qtURL);qtURL=rec&&rec.full?URL.createObjectURL(rec.full):null;if(qtURL)$('#qtImg').src=qtURL;}catch(_){}
 }
 function qtGo(d){
-  if(d>0&&qtIdx>=qtList.length-1){qtClose();toast('最後まで終わったよ、おつかれさま！');return;}
+  if(d>0&&qtIdx>=qtList.length-1){qtMark(null);qtClose();toast('最後まで終わったよ、おつかれさま！');return;}
   qtIdx+=d;qtShow();
 }
-function qtClose(){$('#qtLayer').classList.add('hidden');if(qtURL){URL.revokeObjectURL(qtURL);qtURL=null;}renderLibGrid();}
+function qtClose(){$('#qtLayer').classList.add('hidden');if(qtURL){URL.revokeObjectURL(qtURL);qtURL=null;}renderLibGrid(true);}
 $('#qtClose').onclick=qtClose;
 $('#qtPrev').onclick=()=>qtGo(-1);
 $('#qtNext').onclick=()=>qtGo(1);
@@ -2056,7 +2414,7 @@ try{
 }catch(_){}
 hist=[JSON.stringify(pose)];hIdx=0;updUndo();
 resize();applyPose();updateCamera();renderChips(false);renderControls();highlight(sel);updateCurName();
-setTimeout(hideHint,6000);
+setMode('lib');
 })();
 </script>
 </body>
